@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Titanium &amp; Co. — The Art of Emergence</title>
+    <meta
+      name="description"
+      content="A cinematic 3D scroll-driven luxury jewellery hero experience unveiling the Titanium &amp; Co. signature brushed titanium ring."
+    />
+    <meta property="og:title" content="Titanium &amp; Co. — The Art of Emergence" />
+    <meta
+      property="og:description"
+      content="A cinematic 3D scroll-driven luxury jewellery hero experience unveiling the Titanium &amp; Co. signature brushed titanium ring."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#311521" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('titanium-brand-theme');
+          var map = { burgundy: '#311521', espresso: '#3E2205', charcoal: '#212121' };
+          if (t && map[t]) {
+            document.documentElement.dataset.theme = t;
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', map[t]);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-brand text-white antialiased selection:bg-white/20 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-dark: var(--brand-primary-dark);
+  --color-brand-light: var(--brand-primary-light);
+  --color-brand-deep: var(--brand-primary-deep);
+}
+
+@layer base {
+  :root {
+    --brand-primary: #311521;
+    --brand-primary-rgb: 49, 21, 33;
+    --brand-primary-light: #3e1a2a;
+    --brand-primary-hover: #461e2f;
+    --brand-primary-dark: #240e18;
+    --brand-primary-dark-rgb: 36, 14, 24;
+    --brand-primary-deep: #1b0a12;
+    --brand-primary-glow-rgb: 92, 41, 63;
+    --brand-burgundy: var(--brand-primary);
+    --brand-burgundy-deep: var(--brand-primary-deep);
+    --brand-white: #ffffff;
+    --font-editorial: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  :root[data-theme="espresso"] {
+    --brand-primary: #3E2205;
+    --brand-primary-rgb: 62, 34, 5;
+    --brand-primary-light: #4f2c08;
+    --brand-primary-hover: #57310a;
+    --brand-primary-dark: #2d1803;
+    --brand-primary-dark-rgb: 45, 24, 3;
+    --brand-primary-deep: #1f1002;
+    --brand-primary-glow-rgb: 112, 62, 12;
+  }
+
+  :root[data-theme="charcoal"] {
+    --brand-primary: #212121;
+    --brand-primary-rgb: 33, 33, 33;
+    --brand-primary-light: #2e2e2e;
+    --brand-primary-hover: #363636;
+    --brand-primary-dark: #161616;
+    --brand-primary-dark-rgb: 22, 22, 22;
+    --brand-primary-deep: #0e0e0e;
+    --brand-primary-glow-rgb: 74, 74, 74;
+  }
+
+  html {
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-sans-luxury {
+  font-family: var(--font-sans);
+}
+
+/* Editorial scroll line animation — compositor-only transform */
+@keyframes scrollLineGlide {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-line {
+  animation: scrollLineGlide 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Subtle luxury sheen sweep over the final campaign ring */
+@keyframes ringSheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.22;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translateX(180%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.animate-ring-sheen {
+  animation: ringSheenSweep 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpinSlow 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-line,
+  .animate-ring-sheen,
+  .animate-orbit-slow {
+    animation: none;
+  }
+}
+
+/* Clean minimal scrollbar matching deep burgundy */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--brand-primary-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
+}

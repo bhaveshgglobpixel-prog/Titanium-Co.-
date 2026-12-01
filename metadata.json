@@ -1,0 +1,8 @@
+{
+  "name": "Remix  Titanium \u0026 Co. — Landing Page 01",
+  "description": "A cinematic 3D scroll-driven luxury jewellery hero experience unveiling the Titanium \u0026 Co. signature brushed titanium ring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
