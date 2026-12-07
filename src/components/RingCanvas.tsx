@@ -131,6 +131,8 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     // 1. Multi-Part Cathedral 4-Prong Solitaire Titanium Ring (renderOrder = 2)
     const titaniumMaps = createBrushedTitaniumMaps(maxAniso);
     const ringAsset = createTitaniumRing(titaniumMaps);
+    ringAsset.materials.polishedMetal.bumpMap = titaniumMaps.bumpMap;
+    ringAsset.materials.polishedMetal.bumpScale = 0.0012;
     scene.add(ringAsset.group);
 
     // 2. Real Human Model Hand in bgScene (Pass 1) + Pixel-Exact Alpha-Masked Hand Depth Occluder in scene (Pass 2)
@@ -267,7 +269,6 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     const diamondLightDir = new THREE.Vector3();
     const targetMetalColor = new THREE.Color();
     const targetGalleryColor = new THREE.Color();
-    const targetRimColor = new THREE.Color();
     let dampedPointerX = 0;
     let dampedPointerY = 0;
     let heroIdleSpin = 0;
@@ -451,43 +452,64 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
         );
         skinBounceLight.intensity = sample.skinBounceIntensity;
 
-        // Live interactive Titanium Finish Color Filter update on ring & subtle skin-zone light harmony
+        // Live interactive Titanium Finish Color update strictly on the 3D ring's PBR metallic surface
+        // (Hand, skin, lighting, and background remain 100% unchanged!)
         const activeFinish = getTitaniumFinish(state.selectedFinish);
-        const colorStep = 1 - Math.exp(-8.0 * dt);
+        const colorStep = 1 - Math.exp(-8.5 * dt);
         targetMetalColor.setHex(activeFinish.metalHex);
         targetGalleryColor.setHex(activeFinish.galleryHex);
-        targetRimColor.setHex(activeFinish.rimHex);
 
         ringAsset.materials.polishedMetal.color.lerp(targetMetalColor, colorStep);
         ringAsset.materials.polishedMetal.roughness = THREE.MathUtils.damp(
           ringAsset.materials.polishedMetal.roughness,
           activeFinish.roughness,
-          8.0,
+          8.5,
           dt
         );
         ringAsset.materials.polishedMetal.metalness = THREE.MathUtils.damp(
           ringAsset.materials.polishedMetal.metalness,
           activeFinish.metalness,
-          8.0,
+          8.5,
           dt
         );
         ringAsset.materials.polishedMetal.clearcoat = THREE.MathUtils.damp(
           ringAsset.materials.polishedMetal.clearcoat,
           activeFinish.clearcoat,
-          8.0,
+          8.5,
+          dt
+        );
+        ringAsset.materials.polishedMetal.anisotropy = THREE.MathUtils.damp(
+          ringAsset.materials.polishedMetal.anisotropy,
+          activeFinish.anisotropy,
+          8.5,
           dt
         );
         ringAsset.materials.polishedMetal.envMapIntensity = THREE.MathUtils.damp(
           ringAsset.materials.polishedMetal.envMapIntensity,
           activeFinish.envMapIntensity,
-          8.0,
+          8.5,
           dt
         );
+        if (ringAsset.materials.polishedMetal.bumpMap) {
+          ringAsset.materials.polishedMetal.bumpScale = THREE.MathUtils.damp(
+            ringAsset.materials.polishedMetal.bumpScale,
+            activeFinish.anisotropy * 0.005,
+            8.5,
+            dt
+          );
+        }
         ringAsset.materials.galleryAccent.color.lerp(targetGalleryColor, colorStep);
-        rimLight.color.lerp(targetRimColor, colorStep);
-        realHandAsset.materials.handShader.uniforms.uTintColor.value.lerp(
-          targetRimColor,
-          colorStep
+        ringAsset.materials.galleryAccent.roughness = THREE.MathUtils.damp(
+          ringAsset.materials.galleryAccent.roughness,
+          Math.min(0.45, activeFinish.roughness + 0.055),
+          8.5,
+          dt
+        );
+        ringAsset.materials.galleryAccent.metalness = THREE.MathUtils.damp(
+          ringAsset.materials.galleryAccent.metalness,
+          activeFinish.metalness,
+          8.5,
+          dt
         );
 
         // Live sync 3D scene fog & studio under-bounce with active primary website theme

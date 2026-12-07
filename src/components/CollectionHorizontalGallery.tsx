@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CollectionPiece, SIGNATURE_RING_SHOWCASE } from '../data/collection';
+import { useStore } from '../context/StoreContext';
 
 interface CollectionHorizontalGalleryProps {
-  onBackToTop: () => void;
+  onBackToTop?: () => void;
   onScrollToY?: (targetY: number) => void;
   onVisibilityChange?: (isWhiteHeaderActive: boolean, coverRatio: number) => void;
 }
@@ -10,21 +11,17 @@ interface CollectionHorizontalGalleryProps {
 /**
  * Scroll-Driven Horizontal Left-to-Right Luxury Titanium Ring Gallery.
  *
- * - Dedicated 8-ring Grade-5 Titanium collection rendered as clean floating
+ * - Dedicated 8-piece Grade-5 Titanium collection rendered as clean floating
  *   studio cutouts across seamless full-height architectural hairline bays.
- * - Zero dead scroll buffer: compact vertical pin track (`245vh`) paired with
- *   full-bleed edge-to-edge bays (`flex-1 min-h-0`) eliminating empty vertical
- *   and horizontal scroll gaps.
- * - Hover-only editorial reveal theater: at rest each bay displays only the
- *   floating ring and quiet index number; on hover/focus, the ring levitates
- *   with cursor-responsive 3D magnetic tilt, a blooming architectural orbital
- *   halo, and a choreographed staggered reveal of Name, Price, Spec & Inspect CTA.
+ * - Scroll-linked thin progress line flanked by minimalist prev/next arrows,
+ *   progressing smoothly from 1/8 (Product 1) to full 8/8 completion (Product 8)
+ *   and reversing cleanly when scrolling backwards.
  */
 export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryProps> = ({
-  onBackToTop,
   onScrollToY,
   onVisibilityChange,
 }) => {
+  const { addToCart, navigate } = useStore();
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -37,7 +34,6 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [selectedPiece, setSelectedPiece] = useState<CollectionPiece | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
-  const [bagCount, setBagCount] = useState<number>(0);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
 
   const onVisibilityChangeRef = useRef(onVisibilityChange);
@@ -78,6 +74,9 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
     let lastCoverRatio = -1;
     let lastTime = performance.now();
 
+    const count = SIGNATURE_RING_SHOWCASE.length;
+    const baseStepScale = 1 / count; // 1/8 = 0.125 when Product 1 is active
+
     const tick = () => {
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.06);
@@ -114,12 +113,14 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
 
       track.style.transform = `translate3d(${(-currentX).toFixed(2)}px, 0, 0)`;
 
+      // Dynamic 8-product scroll-linked progress line:
+      // Starts cleanly at 1/8 (Product 01) and fills smoothly to 8/8 (100% at Product 08), reversing smoothly on scroll back.
       if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${Math.max(0.06, currentProgress).toFixed(4)})`;
+        const lineScale = Math.min(1, Math.max(baseStepScale, baseStepScale + currentProgress * (1 - baseStepScale)));
+        progressBarRef.current.style.transform = `scaleX(${lineScale.toFixed(4)})`;
       }
 
       const clampedTilt = Math.max(-2.2, Math.min(2.2, -velocityPx * 0.011));
-      const count = SIGNATURE_RING_SHOWCASE.length;
       const bayWidth = track.scrollWidth / count;
 
       for (let i = 0; i < count; i++) {
@@ -211,9 +212,10 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
   );
 
   const handleAddToBag = useCallback(() => {
-    setBagCount((c) => c + 1);
+    if (!selectedPiece) return;
+    addToCart(selectedPiece, { size: selectedSize || selectedPiece.sizes[0] });
     setAddedFeedback(true);
-  }, []);
+  }, [addToCart, selectedPiece, selectedSize]);
 
   const activePiece = SIGNATURE_RING_SHOWCASE[activeIndex] ?? SIGNATURE_RING_SHOWCASE[0];
 
@@ -380,87 +382,83 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
           </div>
         </div>
 
-        {/* Minimal Architectural Bottom Control Rail */}
+        {/* Refined Dynamic 8-Product Scroll-Linked Progress Line Rail (Only Arrows + Line) */}
         <div className="relative z-10 w-full border-t border-[#EAEAEA] bg-white shrink-0">
-          <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 h-14 md:h-16 flex items-center justify-between gap-6">
-            {/* Left: Active Focal Ring Counter */}
-            <div className="flex items-center gap-3.5 min-w-0">
-              <span className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.24em] text-brand whitespace-nowrap">
-                {activePiece.index} / 0{SIGNATURE_RING_SHOWCASE.length}
-              </span>
-              <span className="hidden sm:block w-6 h-px bg-[#D8D2D5]" aria-hidden="true" />
-              <span className="hidden sm:inline-block font-editorial text-[16px] text-[#1A1417] truncate">
-                {activePiece.name}
-              </span>
-              <span className="hidden md:inline-block font-sans-luxury text-[11px] font-light tracking-[0.18em] text-[#7A7175] whitespace-nowrap">
-                · Hover any piece to reveal
-              </span>
-            </div>
+          <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 h-16 md:h-[72px] flex items-center justify-center">
+            {/* Centered Thin Horizontal Progress Line Flanked by Left & Right Chevrons */}
+            <div className="w-full max-w-[740px] flex items-center gap-4 sm:gap-6 md:gap-8">
+              <button
+                type="button"
+                onClick={() => scrollToPieceIndex(activeIndex - 1)}
+                disabled={activeIndex === 0}
+                aria-label="Previous piece"
+                className="inline-flex items-center justify-center w-9 h-9 text-[#1A1417] hover:text-brand disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand shrink-0"
+              >
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path
+                    d="M11.5 3.5L6 9L11.5 14.5"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
 
-            {/* Center: Continuous Hairline Horizontal Progress Track */}
-            <div
-              className="hidden sm:block flex-1 max-w-[300px] lg:max-w-[420px] h-px bg-[#E5E0E2] overflow-hidden"
-              aria-hidden="true"
-            >
+              {/* Clickable Thin Architectural Track with Smooth Scroll-Linked Fill */}
               <div
-                ref={progressBarRef}
-                className="w-full h-full bg-brand origin-left will-change-transform"
-                style={{ transform: 'scaleX(0.06)' }}
-              />
-            </div>
-
-            {/* Right: Crisp Prev / Next Controls + Bag Counter + Top Return */}
-            <div className="flex items-center gap-4 md:gap-6 shrink-0">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => scrollToPieceIndex(activeIndex - 1)}
-                  disabled={activeIndex === 0}
-                  aria-label="Previous ring"
-                  className="inline-flex items-center justify-center w-10 h-10 text-[#1A1417] hover:text-brand disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M10.5 3.5L6 8L10.5 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollToPieceIndex(activeIndex + 1)}
-                  disabled={activeIndex === SIGNATURE_RING_SHOWCASE.length - 1}
-                  aria-label="Next ring"
-                  className="inline-flex items-center justify-center w-10 h-10 text-[#1A1417] hover:text-brand disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M5.5 3.5L10 8L5.5 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
+                className="relative flex-1 py-3 cursor-pointer group/bar"
+                role="slider"
+                aria-label="Collection scroll progress"
+                aria-valuemin={1}
+                aria-valuemax={SIGNATURE_RING_SHOWCASE.length}
+                aria-valuenow={activeIndex + 1}
+                aria-valuetext={`${activePiece.name} (${activeIndex + 1} of ${SIGNATURE_RING_SHOWCASE.length})`}
+                tabIndex={0}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+                  const targetIdx = Math.min(
+                    SIGNATURE_RING_SHOWCASE.length - 1,
+                    Math.floor(ratio * SIGNATURE_RING_SHOWCASE.length)
+                  );
+                  scrollToPieceIndex(targetIdx);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    scrollToPieceIndex(activeIndex + 1);
+                  } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    scrollToPieceIndex(activeIndex - 1);
+                  }
+                }}
+              >
+                <div className="relative w-full h-[1.5px] bg-[#DCD6D9] overflow-hidden">
+                  <div
+                    ref={progressBarRef}
+                    className="absolute inset-0 bg-[#1A1417] origin-left will-change-transform transition-colors duration-200 group-hover/bar:bg-brand"
+                    style={{ transform: `scaleX(${(1 / SIGNATURE_RING_SHOWCASE.length).toFixed(4)})` }}
+                  />
+                </div>
               </div>
-
-              {bagCount > 0 && (
-                <span className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.2em] uppercase text-brand whitespace-nowrap">
-                  Bag ({bagCount})
-                </span>
-              )}
 
               <button
                 type="button"
-                onClick={onBackToTop}
-                className="inline-flex items-center gap-2 min-h-[40px] font-sans-luxury text-[10px] md:text-[11px] font-normal tracking-[0.24em] uppercase text-[#5C5357] hover:text-brand transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
+                onClick={() => scrollToPieceIndex(activeIndex + 1)}
+                disabled={activeIndex === SIGNATURE_RING_SHOWCASE.length - 1}
+                aria-label="Next piece"
+                className="inline-flex items-center justify-center w-9 h-9 text-[#1A1417] hover:text-brand disabled:opacity-25 transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand shrink-0"
               >
-                <span>Back to Top</span>
-                <span aria-hidden="true">↑</span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path
+                    d="M6.5 3.5L12 9L6.5 14.5"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </div>
           </div>
@@ -575,17 +573,28 @@ export const CollectionHorizontalGallery: React.FC<CollectionHorizontalGalleryPr
             </div>
 
             {/* Primary Atelier Action */}
-            <div className="pt-8 mt-8 border-t border-[#EFECEF]">
+            <div className="pt-8 mt-8 border-t border-[#EFECEF] space-y-3">
               <button
                 type="button"
                 onClick={handleAddToBag}
                 className="w-full min-h-[48px] px-6 py-3 bg-brand text-white font-sans-luxury text-[11px] font-medium tracking-[0.28em] uppercase hover:bg-brand-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
                 {addedFeedback
-                  ? `Added to Bag — ${selectedPiece.name}`
-                  : `Add to Bag · ${selectedPiece.priceFormatted}`}
+                  ? `Added to Cart — ${selectedPiece.name}`
+                  : `Add to Cart · ${selectedPiece.priceFormatted}`}
               </button>
-              <p className="text-center font-sans-luxury text-[11px] font-light text-[#8A8185] mt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = selectedPiece.id;
+                  closePiece();
+                  navigate(`/product/${id}`);
+                }}
+                className="w-full min-h-[44px] px-6 py-2.5 border border-[#DDD7DA] text-[#1A1417] font-sans-luxury text-[10px] font-medium tracking-[0.26em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer"
+              >
+                View Full Product Page →
+              </button>
+              <p className="text-center font-sans-luxury text-[11px] font-light text-[#8A8185] pt-1">
                 Complimentary insured courier delivery · Lifetime titanium care
               </p>
             </div>

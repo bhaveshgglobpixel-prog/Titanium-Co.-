@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import sohoAtelierImg from '../assets/images/soho_atelier_studio_1795583075884.jpg';
+import { SOCIAL_PROFILES, SocialProfileConfig } from '../data/siteConfig';
+import { useStore } from '../context/StoreContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -9,24 +11,43 @@ interface AtelierFooterSectionProps {
   onOpenInquiry: (mode: 'custom' | 'visit') => void;
   onScrollToSection: (sectionId: string) => void;
   onBackToTop: () => void;
+  showDispatch?: boolean;
 }
 
 const OFFICIAL_LOGO_SRC = '/assets/aistudio/Titanium___Co.___original_brand_mark_21dbdf04.svg';
 
-/**
- * Act VI — "Letter from the Bench" + SoHo Atelier Invitation & Deep Burgundy Footer.
- *
- * Next-level GSAP ScrollTrigger luxury choreography:
- * - Horizontal architectural museum curtain reveal + parallax on the SoHo studio photograph
- * - Staggered editorial entrance for the monthly dispatch form
- * - Dramatic burgundy sanctuary finale reveal ("Come and see the bench") with sweeping hairlines
- *   and staggered 4-column architectural navigation reveal
- */
+const SocialOutlineIcon: React.FC<{ id: SocialProfileConfig['id'] }> = ({ id }) => {
+  if (id === 'instagram') {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (id === 'linkedin') {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2.5" />
+        <path d="M8 11v5M8 8v.01M12 16v-5M12 13a2.5 2.5 0 0 1 5 0v3" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5h3l.5-3.5h-3.5V7a1 1 0 0 1 1-1H15V3z" />
+    </svg>
+  );
+};
+
 export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
   onOpenInquiry,
   onScrollToSection,
   onBackToTop,
+  showDispatch = true,
 }) => {
+  const { navigate } = useStore();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const studioCurtainRef = useRef<HTMLDivElement | null>(null);
   const studioParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -35,63 +56,66 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
   const [email, setEmail] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [socialNotice, setSocialNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
     const ctx = gsap.context(() => {
-      // Upper dispatch copy stagger
-      gsap.from('[data-dispatch-reveal]', {
-        y: 32,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: '#dispatch',
-          start: 'top 80%',
-          once: true,
-        },
-      });
+      if (showDispatch) {
+        // Upper dispatch copy stagger
+        gsap.from('[data-dispatch-reveal]', {
+          y: 32,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '#dispatch',
+            start: 'top 80%',
+            once: true,
+          },
+        });
 
-      // Horizontal museum curtain unveil for SoHo studio interior photo
-      if (studioCurtainRef.current) {
-        gsap.fromTo(
-          studioCurtainRef.current,
-          { clipPath: 'inset(0% 0% 0% 100%)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 1.3,
-            ease: 'power4.inOut',
-            clearProps: 'clipPath',
-            scrollTrigger: {
-              trigger: studioCurtainRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
+        // Horizontal museum curtain unveil for SoHo studio interior photo
+        if (studioCurtainRef.current) {
+          gsap.fromTo(
+            studioCurtainRef.current,
+            { clipPath: 'inset(0% 0% 0% 100%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 1.3,
+              ease: 'power4.inOut',
+              clearProps: 'clipPath',
+              scrollTrigger: {
+                trigger: studioCurtainRef.current,
+                start: 'top 82%',
+                once: true,
+              },
+            }
+          );
+        }
 
-      // Smooth continuous scroll-scrubbed parallax on SoHo interior photo
-      if (studioParallaxRef.current) {
-        gsap.fromTo(
-          studioParallaxRef.current,
-          { yPercent: -6, scale: 1.09 },
-          {
-            yPercent: 6,
-            scale: 1.0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: studioCurtainRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
-            },
-          }
-        );
+        // Smooth continuous scroll-scrubbed parallax on SoHo interior photo
+        if (studioParallaxRef.current) {
+          gsap.fromTo(
+            studioParallaxRef.current,
+            { yPercent: -6, scale: 1.09 },
+            {
+              yPercent: 6,
+              scale: 1.0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: studioCurtainRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.9,
+              },
+            }
+          );
+        }
       }
 
       // Burgundy Sanctuary Footer grand invitation reveal
@@ -142,7 +166,7 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
     }, wrapper);
 
     return () => ctx.revert();
-  }, []);
+  }, [showDispatch]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,6 +183,7 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
   return (
     <div ref={wrapperRef} className="relative z-20 w-full">
       {/* Upper Dispatch Split: Letter from the Bench (Crisp Warm Ivory Transition) */}
+      {showDispatch && (
       <section
         id="dispatch"
         data-header-theme="light"
@@ -262,6 +287,7 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* Main Signature Deep Burgundy Sanctuary Footer */}
       <footer
@@ -309,19 +335,6 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                   →
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenInquiry('custom')}
-                className="group inline-flex items-center gap-3.5 min-h-[48px] px-7 py-3 border border-white/30 text-white font-sans-luxury text-[11px] font-normal tracking-[0.26em] uppercase hover:border-white transition-all duration-300 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
-              >
-                <span>Start a custom piece</span>
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:translate-x-1.5"
-                >
-                  →
-                </span>
-              </button>
             </div>
           </div>
 
@@ -341,10 +354,10 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onScrollToSection('all-products')}
+                    onClick={() => navigate('/shop')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Shop All 8 Pieces
+                    Shop All Pieces
                   </button>
                 </li>
                 <li>
@@ -368,21 +381,48 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onOpenInquiry('custom')}
+                    onClick={() => navigate('/blog')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Custom Commissions
+                    Editorial Journal (Blog)
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* Column 2: Atelier */}
+            {/* Column 2: Company */}
             <div data-footer-col>
               <h3 className="font-sans-luxury text-[10px] font-normal tracking-[0.28em] uppercase text-white/45 mb-5">
-                Atelier
+                Company
               </h3>
               <ul className="space-y-3 font-sans-luxury text-[13px] font-light text-white/80">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/our-company')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Our Company
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/vision-mission')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Vision & Mission
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/careers')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Careers
+                  </button>
+                </li>
                 <li>
                   <button
                     type="button"
@@ -401,31 +441,49 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                     Materials & Provenance
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onScrollToSection('dispatch')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Monthly Bench Letter
-                  </button>
-                </li>
               </ul>
             </div>
 
-            {/* Column 3: Care */}
+            {/* Column 3: Client Care */}
             <div data-footer-col>
               <h3 className="font-sans-luxury text-[10px] font-normal tracking-[0.28em] uppercase text-white/45 mb-5">
-                Care
+                Client Care
               </h3>
               <ul className="space-y-3 font-sans-luxury text-[13px] font-light text-white/80">
                 <li>
                   <button
                     type="button"
-                    onClick={() => onScrollToSection('care')}
+                    onClick={() => navigate('/track-order')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Lifetime Prong Checks
+                    Track Your Order
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/faq')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    FAQ
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/contact')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Contact Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/privacy-policy')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Privacy Policy
                   </button>
                 </li>
                 <li>
@@ -434,16 +492,7 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                     onClick={() => onScrollToSection('care')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Sizing & Repolishing
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenInquiry('visit')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Schedule Care Check
+                    Lifetime Care & Sizing
                   </button>
                 </li>
               </ul>
@@ -461,7 +510,7 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
                 <p className="pt-1">
                   <button
                     type="button"
-                    onClick={() => onOpenInquiry('visit')}
+                    onClick={() => navigate('/contact')}
                     className="text-white/90 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors cursor-pointer"
                   >
                     atelier@titaniumandco.com
@@ -494,12 +543,55 @@ export const AtelierFooterSection: React.FC<AtelierFooterSectionProps> = ({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-sans-luxury font-light tracking-[0.12em] text-white/55">
-              <span>Free insured delivery</span>
-              <span aria-hidden="true">·</span>
-              <span>Free sizing for a year</span>
-              <span aria-hidden="true">·</span>
-              <span>Prong checks for life</span>
+            {/* Right: Social Media Icons + Quiet Assurances */}
+            <div className="flex flex-col md:items-end gap-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div className="flex items-center gap-2.5" aria-label="Titanium & Co. Social Media">
+                  {SOCIAL_PROFILES.map((profile) =>
+                    profile.url ? (
+                      <a
+                        key={profile.id}
+                        href={profile.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Titanium & Co. on ${profile.label}`}
+                        className="w-9 h-9 inline-flex items-center justify-center border border-white/20 text-white/80 hover:text-white hover:border-white transition-colors"
+                      >
+                        <SocialOutlineIcon id={profile.id} />
+                      </a>
+                    ) : (
+                      <button
+                        key={profile.id}
+                        type="button"
+                        onClick={() =>
+                          setSocialNotice(
+                            `${profile.label} link not configured yet. Set ${profile.envKey} in your environment to connect your official ${profile.label} profile.`
+                          )
+                        }
+                        aria-label={`${profile.label} (configure profile URL)`}
+                        title={`Connect ${profile.label}`}
+                        className="w-9 h-9 inline-flex items-center justify-center border border-white/20 text-white/80 hover:text-white hover:border-white transition-colors cursor-pointer"
+                      >
+                        <SocialOutlineIcon id={profile.id} />
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-sans-luxury font-light tracking-[0.12em] text-white/55">
+                  <span>Free insured delivery</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Free sizing for a year</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Prong checks for life</span>
+                </div>
+              </div>
+
+              {socialNotice && (
+                <p className="font-sans-luxury font-light text-[11px] text-white/75 max-w-[46ch] md:text-right">
+                  {socialNotice}
+                </p>
+              )}
             </div>
           </div>
         </div>

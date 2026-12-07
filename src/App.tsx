@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { STORY_CHAPTERS } from './data/chapters';
-import { TitaniumFinishId, getTitaniumFinish } from './data/titaniumFinishes';
+import { TitaniumFinishId } from './data/titaniumFinishes';
 import {
   BrandThemeId,
   applyBrandThemeToDocument,
@@ -11,6 +11,7 @@ import {
 } from './data/themes';
 import { ScrollExperienceState } from './types/experience';
 import { ViewportMode } from './three/cameraChoreography';
+import { useStore } from './context/StoreContext';
 import { RingCanvas } from './components/RingCanvas';
 import { EditorialTypography } from './components/EditorialTypography';
 import { MinimalHeader } from './components/MinimalHeader';
@@ -28,6 +29,14 @@ import {
   AtelierInquiryMode,
 } from './components/AtelierInquiryDrawer';
 import { StaticFallbackExperience } from './components/StaticFallbackExperience';
+import { CartDrawer } from './components/CartDrawer';
+import { AccountDrawer } from './components/AccountDrawer';
+import { ShopAllPage } from './components/ShopAllPage';
+import { ProductDetailPage } from './components/ProductDetailPage';
+import { BlogPage } from './components/BlogPage';
+import { BlogArticlePage } from './components/BlogArticlePage';
+import { FooterInfoPage } from './components/FooterInfoPages';
+import { AtelierConciergeChat } from './components/AtelierConciergeChat';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,8 +57,10 @@ function getActiveChapterId(progress: number): string {
 }
 
 export default function App() {
+  const { route, navigate, cartToast, setCartOpen } = useStore();
   const trackRef = useRef<HTMLElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const pendingSectionRef = useRef<string | null>(null);
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => {
@@ -70,7 +81,7 @@ export default function App() {
     typeof window === 'undefined' ? 'desktop' : getViewportMode(window.innerWidth)
   );
 
-  // Synced reactive UI telemetry for typography, hand layer & progress rail
+  // Synced reactive UI telemetry for typography & progress rail
   const [uiState, setUiState] = useState({
     progress: 0,
     introProgress: 0,
@@ -78,7 +89,7 @@ export default function App() {
     pointerY: 0,
   });
 
-  // High-frequency mutable state read directly inside the Three.js render loop (zero React overhead)
+  // High-frequency mutable state read directly inside the Three.js render loop
   const scrollStateRef = useRef<ScrollExperienceState>({
     targetProgress: 0,
     currentProgress: 0,
@@ -89,6 +100,8 @@ export default function App() {
     selectedFinish: 'natural',
     brandTheme: readStoredBrandTheme(),
   });
+
+  const isHomePage = route.page === 'home';
 
   useEffect(() => {
     scrollStateRef.current.brandTheme = brandTheme;
@@ -120,7 +133,7 @@ export default function App() {
     setInquiryState((prev) => ({ ...prev, open: false }));
   }, []);
 
-  const isInteractive3D = !reducedMotion && !webglUnavailable;
+  const isInteractive3D = isHomePage && !reducedMotion && !webglUnavailable;
 
   // Responsive viewport mode detection
   useEffect(() => {
@@ -141,7 +154,7 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Subtle pointer tracking for cursor-responsive specular reflections & parallax
+  // Subtle pointer tracking for cursor-responsive specular reflections
   useEffect(() => {
     if (!isInteractive3D) return;
     const onPointerMove = (e: PointerEvent) => {
@@ -163,9 +176,12 @@ export default function App() {
     };
   }, [isInteractive3D]);
 
-  // Lenis smooth scroll + GSAP ScrollTrigger cinematic timeline binding
+  // Lenis smooth scroll + GSAP ScrollTrigger cinematic timeline binding (Homepage only)
   useEffect(() => {
-    if (!isInteractive3D || !trackRef.current) return;
+    if (!isInteractive3D || !trackRef.current) {
+      setGalleryCoverRatio(0);
+      return;
+    }
 
     const lenis = new Lenis({
       lerp: 0.085,
@@ -175,7 +191,6 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
-    // Compute Hero 0..1 progress strictly from the 780vh Hero track (ignoring the bottom Collection track)
     const syncHeroTrackProgress = () => {
       const el = trackRef.current;
       if (!el) return;
@@ -206,11 +221,9 @@ export default function App() {
       },
     });
 
-    // Native scroll fallback guarantees immediate response on scrollbar drag, touch, and keyboard
     window.addEventListener('scroll', syncHeroTrackProgress, { passive: true });
     syncHeroTrackProgress();
 
-    // Coalesced UI sync loop — only updates React state when damped values change noticeably
     let rafId = 0;
     let lastP = -1;
     let lastIntro = -1;
@@ -261,31 +274,67 @@ export default function App() {
     }
   }, []);
 
+  // Execute any pending section jump after navigating back to homepage from /shop or /blog
+  useEffect(() => {
+    if (!isHomePage || !pendingSectionRef.current) return;
+    const sectionId = pendingSectionRef.current;
+    pendingSectionRef.current = null;
+
+    const timer = window.setTimeout(() => {
+      if (sectionId === 'collection' && trackRef.current) {
+        handleScrollToY(trackRef.current.offsetHeight, 1.2);
+        return;
+      }
+      const target = document.getElementById(sectionId);
+      if (target) {
+        const targetY = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
+        handleScrollToY(targetY, 1.2);
+      }
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [isHomePage, handleScrollToY]);
+
   // Smooth jump to any normalized chapter progress (0..1) inside the Hero track
   const handleJumpToProgress = useCallback(
     (targetProgress: number) => {
+      if (!isHomePage) {
+        navigate('/');
+        return;
+      }
       const el = trackRef.current;
       if (!el) return;
       const maxScroll = Math.max(el.offsetHeight - window.innerHeight, 0);
       const targetY = Math.round(targetProgress * maxScroll);
       handleScrollToY(targetY, 1.55);
     },
-    [handleScrollToY]
+    [handleScrollToY, isHomePage, navigate]
   );
 
-  // Smoothly scroll to any lower section by DOM id
+  // Smoothly scroll to any lower homepage section by DOM id (even from subpages)
   const handleScrollToSection = useCallback(
     (sectionId: string) => {
+      if (!isHomePage) {
+        pendingSectionRef.current = sectionId;
+        navigate('/');
+        return;
+      }
       const target = document.getElementById(sectionId);
       if (!target) return;
       const targetY = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
       handleScrollToY(targetY, 1.35);
     },
-    [handleScrollToY]
+    [handleScrollToY, isHomePage, navigate]
   );
 
   // Continuously adapt MinimalHeader light/dark theme to whichever section sits behind the top bar
   useEffect(() => {
+    if (!isHomePage) {
+      setHeaderTheme('light');
+      setActiveSectionId(route.page);
+      return;
+    }
+
     if (!isInteractive3D) {
       setHeaderTheme('dark');
       return;
@@ -327,19 +376,28 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [isInteractive3D]);
+  }, [isHomePage, isInteractive3D, route.page]);
 
   // Smooth jump directly to the pinned Signature Collection horizontal gallery
   const handleJumpToCollection = useCallback(() => {
+    if (!isHomePage) {
+      pendingSectionRef.current = 'collection';
+      navigate('/');
+      return;
+    }
     const el = trackRef.current;
     if (!el) return;
     handleScrollToY(el.offsetHeight, 1.45);
-  }, [handleScrollToY]);
+  }, [handleScrollToY, isHomePage, navigate]);
 
-  // Smooth return to opening hero frame from bottom collection
+  // Smooth return to opening hero frame
   const handleBackToTop = useCallback(() => {
+    if (!isHomePage) {
+      navigate('/');
+      return;
+    }
     handleScrollToY(0, 1.6);
-  }, [handleScrollToY]);
+  }, [handleScrollToY, isHomePage, navigate]);
 
   // Replay full opening emergence sequence smoothly from top
   const handleReplay = useCallback(() => {
@@ -357,14 +415,19 @@ export default function App() {
   );
 
   return (
-    <div id="top" className="relative w-full min-h-screen bg-brand text-white transition-colors duration-300">
+    <div
+      id="top"
+      className={`relative w-full min-h-screen transition-colors duration-300 ${
+        isHomePage ? 'bg-brand text-white' : 'bg-white text-[#1A1417]'
+      }`}
+    >
       <MinimalHeader
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
         onCloseMenu={() => setMenuOpen(false)}
         onJumpToProgress={handleJumpToProgress}
-        onJumpToCollection={isInteractive3D ? handleJumpToCollection : undefined}
-        onJumpToSection={isInteractive3D ? handleScrollToSection : undefined}
+        onJumpToCollection={handleJumpToCollection}
+        onJumpToSection={handleScrollToSection}
         onOpenInquiry={handleOpenInquiry}
         activeChapterId={activeChapterId}
         activeSectionId={activeSectionId}
@@ -376,7 +439,63 @@ export default function App() {
         }}
       />
 
-      {!isInteractive3D ? (
+      {route.page === 'shop' ? (
+        <>
+          <ShopAllPage query={route.query} onOpenInquiry={handleOpenInquiry} />
+          <AtelierFooterSection
+            showDispatch={false}
+            onOpenInquiry={handleOpenInquiry}
+            onScrollToSection={handleScrollToSection}
+            onBackToTop={handleBackToTop}
+          />
+        </>
+      ) : route.page === 'product' ? (
+        <>
+          <ProductDetailPage productId={route.productId} onOpenInquiry={handleOpenInquiry} />
+          <AtelierFooterSection
+            showDispatch={false}
+            onOpenInquiry={handleOpenInquiry}
+            onScrollToSection={handleScrollToSection}
+            onBackToTop={handleBackToTop}
+          />
+        </>
+      ) : route.page === 'blog' ? (
+        <>
+          <BlogPage />
+          <AtelierFooterSection
+            showDispatch={false}
+            onOpenInquiry={handleOpenInquiry}
+            onScrollToSection={handleScrollToSection}
+            onBackToTop={handleBackToTop}
+          />
+        </>
+      ) : route.page === 'blog-article' ? (
+        <>
+          <BlogArticlePage slug={route.slug} />
+          <AtelierFooterSection
+            showDispatch={false}
+            onOpenInquiry={handleOpenInquiry}
+            onScrollToSection={handleScrollToSection}
+            onBackToTop={handleBackToTop}
+          />
+        </>
+      ) : route.page === 'privacy-policy' ||
+        route.page === 'faq' ||
+        route.page === 'contact' ||
+        route.page === 'track-order' ||
+        route.page === 'our-company' ||
+        route.page === 'careers' ||
+        route.page === 'vision-mission' ? (
+        <>
+          <FooterInfoPage page={route.page} onOpenInquiry={handleOpenInquiry} />
+          <AtelierFooterSection
+            showDispatch={false}
+            onOpenInquiry={handleOpenInquiry}
+            onScrollToSection={handleScrollToSection}
+            onBackToTop={handleBackToTop}
+          />
+        </>
+      ) : !isInteractive3D ? (
         <StaticFallbackExperience
           reason={webglUnavailable ? 'no-webgl' : 'reduced-motion'}
           onEnableMotion={webglUnavailable ? undefined : () => setReducedMotion(false)}
@@ -385,7 +504,7 @@ export default function App() {
         />
       ) : (
         <main className="relative w-full">
-          {/* Act I: Scroll Track (780vh) paired with a rock-solid fixed viewport stage for zero sticky breakages */}
+          {/* Act I: Scroll Track (780vh) paired with fixed viewport stage */}
           <section
             ref={trackRef}
             data-header-theme="dark"
@@ -398,7 +517,7 @@ export default function App() {
                 visibility: galleryCoverRatio >= 0.995 ? 'hidden' : 'visible',
               }}
             >
-              {/* Single Continuous Unified Primary Studio Atmosphere */}
+              {/* Single Continuous Unified Primary Studio Atmosphere (unchanged on ring colour selection) */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -408,25 +527,13 @@ export default function App() {
                 aria-hidden="true"
               />
 
-              {/* Subtle Shadow-Free Luminous Ambient Wash responding live to the Titanium Finish Filter */}
-              {uiState.progress >= 0.78 && (
-                <div
-                  className="absolute inset-0 z-10 pointer-events-none transition-colors duration-500 mix-blend-soft-light"
-                  style={{
-                    opacity: Math.max(0, Math.min(1, (uiState.progress - 0.8) / 0.14)),
-                    background: `radial-gradient(ellipse 62% 72% at 50% 52%, ${getTitaniumFinish(selectedFinish).stageFilterRgba} 0%, transparent 72%)`,
-                  }}
-                  aria-hidden="true"
-                />
-              )}
-
               {/* Steps 01 -> 06: Live 3D Titanium Ring Descending Downward & Fitting onto Centered Vertical 3D Hand (z-15) */}
               <RingCanvas
                 scrollStateRef={scrollStateRef}
                 onWebGLUnavailable={handleWebGLUnavailable}
               />
 
-              {/* Seamless Bottom-to-Top Primary Atmospheric Fade (zero hard cut at bottom edge or rising wrist) */}
+              {/* Seamless Bottom-to-Top Primary Atmospheric Fade */}
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 z-[16] h-[30vh]"
                 style={{
@@ -451,7 +558,7 @@ export default function App() {
                 galleryCoverRatio={galleryCoverRatio}
               />
 
-              {/* Step 06: Interactive Titanium Metallurgy Color Filter Selector on Right Margin (z-30) */}
+              {/* Step 06: Interactive 10-Finish Titanium Metallurgy Colour Selector on Right Margin (z-30) */}
               <TitaniumFinishFilter
                 progress={uiState.progress}
                 viewportMode={viewportMode}
@@ -472,25 +579,24 @@ export default function App() {
             />
           </section>
 
-          {/* Act II: Next-Level Horizontal Left-to-Right Scroll-Driven Luxury Collection Showcase */}
+          {/* Act II: Horizontal Left-to-Right Scroll-Driven Luxury Collection Showcase with 8-Product Dynamic Progress Line */}
           <CollectionHorizontalGallery
             onBackToTop={handleBackToTop}
             onScrollToY={handleScrollToY}
             onVisibilityChange={handleGalleryVisibility}
           />
 
-          {/* Act III: Pinned Continuous 5-Stage Titanium Metallurgy & Ring Forging Experience */}
+          {/* Act III: Pinned Continuous 5-Stage Titanium Metallurgy & Ring Manufacturing Experience */}
           <TitaniumProcessSection
             brandTheme={brandTheme}
-            onOpenInquiry={handleOpenInquiry}
             onScrollToY={handleScrollToY}
           />
 
-          {/* Act IV (Middle Flagship): All 8 Editions — U.S. Luxury Catalog Grid with Filters, 3D Hover & Shopping Bag */}
+          {/* Act IV: All 8 Editions — Flagship Catalog Grid with Cart Hover Interaction */}
           <AllProductsSection onOpenInquiry={handleOpenInquiry} />
 
-          {/* Act V: Bespoke Commissions (Sketch to Hand) + Animated Titanium Provenance Counters */}
-          <BespokeCommissionSection onOpenInquiry={handleOpenInquiry} />
+          {/* Act V: Animated Titanium Provenance Counters */}
+          <BespokeCommissionSection />
 
           {/* Act V: Lifetime Care & Repairs + Verified Collector Notes */}
           <CareAndStoriesSection onOpenInquiry={handleOpenInquiry} />
@@ -504,12 +610,35 @@ export default function App() {
         </main>
       )}
 
-      {/* Interactive Bespoke Commission & SoHo Studio Visit Drawer */}
+      {/* Global E-Commerce Drawers & Floating Atelier Concierge */}
+      <CartDrawer />
+      <AccountDrawer />
       <AtelierInquiryDrawer
         open={inquiryState.open}
         initialMode={inquiryState.mode}
         onClose={handleCloseInquiry}
       />
+      <AtelierConciergeChat onOpenInquiry={handleOpenInquiry} />
+
+      {/* Subtle Add-to-Cart Feedback Toast */}
+      {cartToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-5 md:bottom-7 md:left-7 z-[45] max-w-[340px] bg-[#1A1417] text-white border border-white/15 px-4 py-3 shadow-xl flex items-center justify-between gap-4"
+        >
+          <span className="font-sans-luxury font-light text-[12px] leading-snug">
+            {cartToast}
+          </span>
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="font-sans-luxury text-[10px] font-medium tracking-[0.2em] uppercase text-white underline underline-offset-4 shrink-0 cursor-pointer"
+          >
+            View Cart
+          </button>
+        </div>
+      )}
     </div>
   );
 }

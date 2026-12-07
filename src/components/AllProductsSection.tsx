@@ -6,16 +6,10 @@ import {
   CollectionPiece,
   ProductFilterGroup,
 } from '../data/collection';
+import { useStore } from '../context/StoreContext';
+import { getTitaniumFinish, TitaniumFinishId } from '../data/titaniumFinishes';
 
 gsap.registerPlugin(ScrollTrigger);
-
-interface BagItem {
-  piece: CollectionPiece;
-  size: string;
-  quantity: number;
-}
-
-type SortMode = 'featured' | 'price-asc' | 'price-desc';
 
 const FILTER_GROUPS: ProductFilterGroup[] = [
   'All',
@@ -25,28 +19,77 @@ const FILTER_GROUPS: ProductFilterGroup[] = [
   'Necklaces',
 ];
 
-const US_ASSURANCES = [
+const US_CLIENT_SERVICES = [
   {
-    title: 'Complimentary Overnight US Shipping',
-    detail: 'Insured FedEx Priority delivery from our SoHo studio',
+    id: 'shipping',
+    eyebrow: 'FedEx Priority Overnight',
+    title: 'Complimentary U.S. Shipping',
+    detail:
+      'Insured overnight air delivery across all 50 U.S. states from our 48 Mercer Street, New York studio with signature confirmation.',
   },
   {
+    id: 'returns',
+    eyebrow: 'Prepaid Insured Label',
     title: '30-Day Returns & Exchanges',
-    detail: 'Prepaid return label enclosed with every order',
+    detail:
+      'Every presentation box includes a prepaid FedEx return label for effortless exchanges or full refunds within thirty days.',
   },
   {
-    title: 'US Sizing & Free Resizing',
-    detail: 'Complimentary adjustment for twelve months',
+    id: 'sizing',
+    eyebrow: 'SoHo Bench Precision',
+    title: 'Complimentary U.S. Resizing',
+    detail:
+      'One full year of complimentary whole and half-size adjustments crafted directly by our New York bench jewellers.',
   },
   {
-    title: 'Lifetime Titanium Care',
-    detail: 'Annual prong inspection & mirror refinishing included',
+    id: 'care',
+    eyebrow: 'Lifetime Atelier Guarantee',
+    title: 'Prong & Finish Care for Life',
+    detail:
+      'Complimentary annual ultrasonic cleaning, 20× binocular prong tension checks, and satin or mirror refinishing for life.',
   },
-];
+] as const;
+
+const ServiceOutlineIcon: React.FC<{ id: (typeof US_CLIENT_SERVICES)[number]['id'] }> = ({ id }) => {
+  if (id === 'shipping') {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 7h11v10H3z" />
+        <path d="M14 10h4.5L21 13v4h-7v-7z" />
+        <circle cx="7.5" cy="18.5" r="1.5" />
+        <circle cx="17.5" cy="18.5" r="1.5" />
+      </svg>
+    );
+  }
+  if (id === 'returns') {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </svg>
+    );
+  }
+  if (id === 'sizing') {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="13" r="6.5" />
+        <path d="M9.5 6.8L12 3.5l2.5 3.3" />
+        <path d="M9 13h6" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l7.5 3v6c0 4.6-3.2 7.8-7.5 9-4.3-1.2-7.5-4.4-7.5-9V6L12 3z" />
+      <path d="M9.2 12.2l2 2 3.8-4" />
+    </svg>
+  );
+};
 
 interface ProductCardProps {
   piece: CollectionPiece;
   onInspect: (piece: CollectionPiece) => void;
+  onOpenProduct: (piece: CollectionPiece) => void;
   onQuickAdd: (piece: CollectionPiece) => void;
   justAddedId: string | null;
 }
@@ -54,6 +97,7 @@ interface ProductCardProps {
 const LuxuryProductCard: React.FC<ProductCardProps> = ({
   piece,
   onInspect,
+  onOpenProduct,
   onQuickAdd,
   justAddedId,
 }) => {
@@ -94,25 +138,22 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
   const isAdded = justAddedId === piece.id;
 
   return (
-    <article
-      data-product-card
-      className="group h-full flex flex-col"
-    >
+    <article data-product-card className="group h-full flex flex-col">
       {/* Architectural Studio Plinth Frame — Strictly Uniform 4:5 Aspect & Centered Scale */}
       <div
         ref={frameRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        onClick={() => onInspect(piece)}
+        onClick={() => onOpenProduct(piece)}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onInspect(piece);
+            onOpenProduct(piece);
           }
         }}
-        aria-label={`Inspect ${piece.name}, ${piece.priceFormatted}`}
+        aria-label={`View ${piece.name}, ${piece.priceFormatted}`}
         className="relative w-full aspect-[4/5] shrink-0 bg-[#F7F5F6] border border-[#EBE6E8] overflow-hidden cursor-pointer flex items-center justify-center p-8 transition-colors duration-300 group-hover:bg-[#F3EFF1] group-hover:border-[#D9D0D4] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
       >
         {/* Subtle cursor-tracking specular studio sheen */}
@@ -136,31 +177,72 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
           className="relative z-10 w-[78%] h-[78%] object-contain select-none mix-blend-multiply transition-transform duration-500 ease-out will-change-transform"
         />
 
-        {/* Slide-Up Quick Action Tray on Hover / Focus */}
+        {/* Slide-Up Hover Action Tray: Quick Inspect + Outline Cart Icon Button (replaces Details) */}
         <div className="absolute inset-x-4 bottom-4 z-20 flex items-center gap-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 transition-all duration-300 ease-out">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onQuickAdd(piece);
-            }}
-            className={`flex-1 min-h-[40px] px-3 text-[10px] font-sans-luxury font-medium tracking-[0.22em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
-              isAdded
-                ? 'bg-[#1A1417] text-white'
-                : 'bg-brand text-white hover:bg-brand-hover'
-            }`}
-          >
-            {isAdded ? 'Added to Bag' : 'Quick Add'}
-          </button>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onInspect(piece);
             }}
-            className="min-h-[40px] px-3.5 bg-white text-brand border border-[#DDD5D9] text-[10px] font-sans-luxury tracking-[0.2em] uppercase hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 min-h-[42px] px-3 bg-white/95 text-[#1A1417] border border-[#DDD5D9] text-[10px] font-sans-luxury font-medium tracking-[0.2em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer whitespace-nowrap"
           >
-            Details
+            Quick View
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickAdd(piece);
+            }}
+            aria-label={isAdded ? `${piece.name} added to cart` : 'Add to Cart'}
+            title="Add to Cart"
+            className={`group/cart relative min-w-[44px] min-h-[42px] inline-flex items-center justify-center border transition-all duration-200 cursor-pointer ${
+              isAdded
+                ? 'bg-[#1A1417] border-[#1A1417] text-white'
+                : 'bg-brand border-brand text-white hover:bg-brand-hover hover:scale-[1.03]'
+            }`}
+          >
+            {isAdded ? (
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+            ) : (
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6h15l-1.5 9h-12z" />
+                <path d="M6 6L5 3H2" />
+                <circle cx="9.5" cy="19.5" r="1.25" />
+                <circle cx="17.5" cy="19.5" r="1.25" />
+              </svg>
+            )}
+            {/* Hover Tooltip */}
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute -top-9 right-0 px-2.5 py-1 bg-[#1A1417] text-white font-sans-luxury text-[9px] tracking-[0.18em] uppercase whitespace-nowrap opacity-0 translate-y-1 group-hover/cart:opacity-100 group-hover/cart:translate-y-0 transition-all duration-200"
+            >
+              {isAdded ? 'Added' : 'Add to Cart'}
+            </span>
           </button>
         </div>
       </div>
@@ -171,7 +253,7 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
           <div className="flex items-baseline justify-between gap-3">
             <button
               type="button"
-              onClick={() => onInspect(piece)}
+              onClick={() => onOpenProduct(piece)}
               className="font-editorial font-normal text-[21px] text-[#1A1417] tracking-[0.02em] leading-snug text-left truncate hover:text-brand transition-colors cursor-pointer"
             >
               {piece.name}
@@ -186,7 +268,7 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
           </p>
         </div>
 
-        {/* Mobile-friendly accessible quick-add row (visible on touch screens where hover tray is hidden) */}
+        {/* Mobile-friendly accessible cart action row */}
         <div className="mt-2.5 flex items-center justify-between sm:hidden border-t border-[#EFECEF] pt-2.5">
           <span className="font-sans-luxury text-[11px] font-light text-[#8A8185] truncate">
             {piece.leadTime}
@@ -194,9 +276,26 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
           <button
             type="button"
             onClick={() => onQuickAdd(piece)}
-            className="min-h-[38px] px-4 bg-brand text-white font-sans-luxury text-[10px] tracking-[0.22em] uppercase cursor-pointer shrink-0"
+            aria-label="Add to Cart"
+            className="min-h-[38px] px-3.5 bg-brand text-white inline-flex items-center gap-2 font-sans-luxury text-[10px] tracking-[0.2em] uppercase cursor-pointer shrink-0"
           >
-            {isAdded ? 'Added' : 'Add to Bag'}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6h15l-1.5 9h-12z" />
+              <path d="M6 6L5 3H2" />
+              <circle cx="9.5" cy="19.5" r="1.25" />
+              <circle cx="17.5" cy="19.5" r="1.25" />
+            </svg>
+            <span>{isAdded ? 'Added' : 'Add'}</span>
           </button>
         </div>
       </div>
@@ -205,61 +304,35 @@ const LuxuryProductCard: React.FC<ProductCardProps> = ({
 };
 
 interface AllProductsSectionProps {
-  onOpenInquiry: (mode: 'custom' | 'visit') => void;
+  onOpenInquiry?: (mode: 'custom' | 'visit') => void;
 }
 
-/**
- * Middle Flagship Section — "Shop All Editions · All 8 Pieces"
- *
- * Authentic U.S. luxury direct-to-consumer flagship grid positioned in the heart
- * of the landing page between the Atelier Bench and Bespoke Commissions:
- * - Complete 8-piece architectural 4×2 studio catalog with live category & price filters
- * - Next-level GSAP ScrollTrigger staggered unveil + subtle dual-column scroll parallax
- * - Interactive 3D magnetic tilt & studio sheen hover micro-theater on every piece
- * - Full working Piece Quick-Inspect Drawer & US Shopping Bag Checkout Drawer
- */
-export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
-  onOpenInquiry,
-}) => {
+export const AllProductsSection: React.FC<AllProductsSectionProps> = () => {
+  const {
+    addToCart,
+    lastAddedPieceId,
+    totalCartCount,
+    setCartOpen,
+    navigate,
+  } = useStore();
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const topRuleRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const assuranceRuleRef = useRef<HTMLDivElement | null>(null);
 
   const [activeFilter, setActiveFilter] = useState<ProductFilterGroup>('All');
-  const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [inspectPiece, setInspectPiece] = useState<CollectionPiece | null>(null);
   const [inspectSize, setInspectSize] = useState<string>('');
-  const [bagItems, setBagItems] = useState<BagItem[]>([]);
-  const [bagOpen, setBagOpen] = useState(false);
-  const [justAddedId, setJustAddedId] = useState<string | null>(null);
-  const [orderConfirmedRef, setOrderConfirmedRef] = useState<string | null>(null);
+  const [inspectFinish, setInspectFinish] = useState<TitaniumFinishId>('natural');
 
   const filteredPieces = useMemo(() => {
-    const base =
-      activeFilter === 'All'
-        ? [...COLLECTION_PIECES]
-        : COLLECTION_PIECES.filter((p) => p.filterGroup === activeFilter);
+    return activeFilter === 'All'
+      ? [...COLLECTION_PIECES]
+      : COLLECTION_PIECES.filter((p) => p.filterGroup === activeFilter);
+  }, [activeFilter]);
 
-    if (sortMode === 'price-asc') {
-      base.sort((a, b) => a.price - b.price);
-    } else if (sortMode === 'price-desc') {
-      base.sort((a, b) => b.price - a.price);
-    }
-    return base;
-  }, [activeFilter, sortMode]);
-
-  const totalBagCount = useMemo(
-    () => bagItems.reduce((sum, item) => sum + item.quantity, 0),
-    [bagItems]
-  );
-
-  const bagSubtotal = useMemo(
-    () => bagItems.reduce((sum, item) => sum + item.piece.price * item.quantity, 0),
-    [bagItems]
-  );
-
-  // Initial GSAP ScrollTrigger editorial reveal & subtle alternating-column parallax
+  // Initial GSAP ScrollTrigger editorial reveal
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -342,7 +415,7 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
-  // Crisp micro-stagger animation whenever category filter or sort order changes
+  // Crisp micro-stagger animation whenever category filter changes
   const isFirstFilterRender = useRef(true);
   useEffect(() => {
     if (isFirstFilterRender.current) {
@@ -367,63 +440,24 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
     );
     const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(rafId);
-  }, [activeFilter, sortMode]);
+  }, [activeFilter]);
 
-  // Escape key closes either inspect or bag drawer
   useEffect(() => {
-    if (!inspectPiece && !bagOpen) return;
+    if (!inspectPiece) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setInspectPiece(null);
-        setBagOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inspectPiece, bagOpen]);
+  }, [inspectPiece]);
 
   const handleOpenInspect = useCallback((piece: CollectionPiece) => {
     setInspectPiece(piece);
     setInspectSize(piece.sizes[0] ?? 'One Size');
+    setInspectFinish(piece.availableFinishes[0] ?? 'natural');
   }, []);
-
-  const addToBag = useCallback((piece: CollectionPiece, chosenSize?: string) => {
-    const size = chosenSize || piece.sizes[0] || 'One Size';
-    setOrderConfirmedRef(null);
-    setBagItems((prev) => {
-      const existingIdx = prev.findIndex(
-        (item) => item.piece.id === piece.id && item.size === size
-      );
-      if (existingIdx >= 0) {
-        return prev.map((item, idx) =>
-          idx === existingIdx ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prev, { piece, size, quantity: 1 }];
-    });
-    setJustAddedId(piece.id);
-    window.setTimeout(() => {
-      setJustAddedId((curr) => (curr === piece.id ? null : curr));
-    }, 1500);
-  }, []);
-
-  const updateBagQuantity = useCallback((pieceId: string, size: string, delta: number) => {
-    setBagItems((prev) =>
-      prev
-        .map((item) =>
-          item.piece.id === pieceId && item.size === size
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  }, []);
-
-  const handlePlaceOrder = () => {
-    const orderNum = `TC-${Math.floor(8100 + (bagSubtotal % 890))}`;
-    setOrderConfirmedRef(orderNum);
-    setBagItems([]);
-  };
 
   return (
     <section
@@ -434,7 +468,7 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
       className="relative z-20 w-full bg-white text-[#1A1417] border-t border-[#EAEAEA]"
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-24 md:py-32">
-        {/* Section Header: U.S. Luxury Flagship Title & Live Bag Trigger */}
+        {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10">
           <div className="max-w-2xl">
             <p
@@ -461,11 +495,11 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
             </p>
             <button
               type="button"
-              onClick={() => setBagOpen(true)}
+              onClick={() => setCartOpen(true)}
               className="inline-flex items-center gap-3 min-h-[46px] px-5 border border-brand text-brand hover:bg-brand hover:text-white transition-colors duration-300 font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <span>Shopping Bag</span>
-              <span className="tabular-nums">({totalBagCount})</span>
+              <span>Shopping Cart</span>
+              <span className="tabular-nums">({totalCartCount})</span>
             </button>
           </div>
         </div>
@@ -473,16 +507,15 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
         {/* Animated Sweeping Hairline Rule */}
         <div ref={topRuleRef} className="w-full h-px bg-[#EAEAEA]" aria-hidden="true" />
 
-        {/* Interactive Filter Tabs + Sort Bar */}
+        {/* Clean Category Filter Bar (Showing 08 of 08 & Sort: Featured removed per spec) */}
         <div
           data-shop-header
-          className="flex flex-col md:flex-row md:items-center justify-between gap-5 py-6 border-b border-[#EFECEF]"
+          className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-6 border-b border-[#EFECEF]"
         >
-          {/* Functional Category Filter Tabs */}
           <div
             role="tablist"
             aria-label="Filter jewellery by category"
-            className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"
+            className="flex flex-wrap items-center gap-1.5"
           >
             {FILTER_GROUPS.map((group) => {
               const count =
@@ -512,28 +545,22 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
             })}
           </div>
 
-          {/* Sort & Live Count */}
-          <div className="flex items-center justify-between md:justify-end gap-5 shrink-0">
-            <span className="font-sans-luxury tabular-nums text-[11px] font-light tracking-[0.18em] uppercase text-[#7A7175] whitespace-nowrap">
-              Showing 0{filteredPieces.length} of 0{COLLECTION_PIECES.length}
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="group inline-flex items-center gap-2 font-sans-luxury text-[11px] font-medium tracking-[0.22em] uppercase text-brand hover:text-[#1A1417] transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start md:self-auto"
+          >
+            <span>Open Full Shop All</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1"
+            >
+              →
             </span>
-
-            <label className="inline-flex items-center gap-2.5 text-[11px] font-sans-luxury tracking-[0.2em] uppercase text-[#5C5357]">
-              <span className="sr-only">Sort products</span>
-              <select
-                value={sortMode}
-                onChange={(e) => setSortMode(e.target.value as SortMode)}
-                className="min-h-[40px] px-3 bg-white border border-[#DED7DA] text-[11px] font-sans-luxury tracking-[0.16em] uppercase text-[#1A1417] focus:outline-none focus:border-brand cursor-pointer"
-              >
-                <option value="featured">Sort: Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </label>
-          </div>
+          </button>
         </div>
 
-        {/* 8-Product Flagship Architectural 4×2 Grid — Strictly Equal Card Dimensions */}
+        {/* 8-Product Flagship Architectural 4×2 Grid */}
         <div
           ref={gridRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr items-stretch gap-x-6 xl:gap-x-7 gap-y-12 md:gap-y-14 pt-10 md:pt-12"
@@ -543,53 +570,65 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
               key={piece.id}
               piece={piece}
               onInspect={handleOpenInspect}
-              onQuickAdd={(p) => addToBag(p)}
-              justAddedId={justAddedId}
+              onOpenProduct={(p) => navigate(`/product/${p.id}`)}
+              onQuickAdd={(p) => addToCart(p)}
+              justAddedId={lastAddedPieceId}
             />
           ))}
         </div>
 
-        {/* U.S. Client Concierge & Bespoke Bridge Strip */}
-        <div ref={assuranceRuleRef} className="w-full h-px bg-[#EAEAEA] mt-20 md:mt-24" aria-hidden="true" />
+        {/* Authentic U.S. Flagship Client Services Section (New York / All 50 States Standard) */}
+        <div ref={assuranceRuleRef} className="w-full h-px bg-[#E6DFE3] mt-24 md:mt-28" aria-hidden="true" />
 
-        <div
-          data-assurance-grid
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-10 md:pt-12"
-        >
-          {US_ASSURANCES.map((item) => (
-            <div key={item.title} data-assurance-item>
-              <p className="font-sans-luxury text-[11px] font-medium tracking-[0.18em] uppercase text-brand">
-                {item.title}
+        <div className="pt-14 md:pt-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div>
+              <p className="font-sans-luxury text-[11px] font-normal tracking-[0.26em] uppercase text-[#7A7175] mb-3">
+                Client Services · New York Flagship
               </p>
-              <p className="font-sans-luxury font-light text-[13px] leading-[1.65] text-[#6E656A] mt-2">
-                {item.detail}
-              </p>
+              <h3
+                className="font-editorial font-normal text-[34px] sm:text-[42px] leading-[1.06] tracking-[0.02em] text-[#1A1417]"
+                style={{ textWrap: 'balance' }}
+              >
+                The Titanium & Co. U.S. Standard.
+              </h3>
             </div>
-          ))}
-        </div>
+            <p className="font-sans-luxury text-[11px] font-light tracking-[0.2em] uppercase text-[#7A7175]">
+              All 50 States · Insured FedEx Priority · 48 Mercer St, NY
+            </p>
+          </div>
 
-        {/* Bottom Quiet Custom Sizing Prompt */}
-        <div className="mt-12 pt-8 border-t border-[#F0ECEE] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="font-sans-luxury font-light text-[13px] text-[#6E656A]">
-            Looking for a half-size, custom carat weight, or engraving inside the band?
-          </p>
-          <button
-            type="button"
-            onClick={() => onOpenInquiry('custom')}
-            className="group inline-flex items-center gap-2.5 font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase text-brand hover:text-[#1A1417] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          <div
+            data-assurance-grid
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-[#EAE4E7]"
           >
-            <span>Request a custom edition</span>
-            <span
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-1"
-            >
-              →
-            </span>
-          </button>
+            {US_CLIENT_SERVICES.map((item) => (
+              <div
+                key={item.id}
+                data-assurance-item
+                className="py-8 md:py-10 sm:pr-7 lg:px-7 first:lg:pl-0 last:lg:pr-0 border-b lg:border-b-0 lg:border-r last:lg:border-r-0 border-[#EAE4E7] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 bg-[#FAF8F9] border border-[#EAE4E7] text-brand flex items-center justify-center mb-6">
+                    <ServiceOutlineIcon id={item.id} />
+                  </div>
+                  <p className="font-sans-luxury text-[10px] font-normal tracking-[0.22em] uppercase text-[#8A8185]">
+                    {item.eyebrow}
+                  </p>
+                  <h4 className="font-editorial font-normal text-[23px] leading-snug text-[#1A1417] mt-2">
+                    {item.title}
+                  </h4>
+                  <p className="font-sans-luxury font-light text-[13px] leading-[1.72] text-[#5C5357] mt-3">
+                    {item.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Product Quick-Inspect Slide-Over Drawer */}
+      {/* Product Quick-View Slide-Over Drawer */}
       {inspectPiece && (
         <div
           role="dialog"
@@ -612,14 +651,14 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setInspectPiece(null)}
-                  aria-label="Close product details"
+                  aria-label="Close product preview"
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 text-[11px] font-sans-luxury tracking-[0.26em] uppercase text-[#5C5357] hover:text-brand cursor-pointer"
                 >
                   Close
                 </button>
               </div>
 
-              <div className="w-full aspect-square max-w-[290px] mx-auto my-6 bg-[#F8F6F7] flex items-center justify-center p-6">
+              <div className="w-full aspect-square max-w-[270px] mx-auto my-6 bg-[#F8F6F7] flex items-center justify-center p-6">
                 <img
                   src={inspectPiece.image}
                   alt={inspectPiece.name}
@@ -637,29 +676,41 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
                 </span>
               </div>
 
-              <p className="font-sans-luxury font-light text-[14px] leading-[1.7] text-[#5C5357] mt-3.5">
+              <p className="font-sans-luxury font-light text-[14px] leading-[1.7] text-[#5C5357] mt-3">
                 {inspectPiece.description}
               </p>
 
-              <dl className="mt-6 border-t border-[#EFECEF] divide-y divide-[#EFECEF] text-[12px] font-sans-luxury">
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-[#8A8185] uppercase tracking-[0.2em] text-[10px]">Metal</dt>
-                  <dd className="text-[#1A1417] text-right font-light">{inspectPiece.material}</dd>
+              {/* Finish Swatches */}
+              <div className="mt-6">
+                <p className="font-sans-luxury text-[10px] tracking-[0.24em] uppercase text-[#8A8185] mb-3">
+                  Finish · <span className="text-[#1A1417]">{getTitaniumFinish(inspectFinish).name}</span>
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  {inspectPiece.availableFinishes.map((fid) => {
+                    const f = getTitaniumFinish(fid);
+                    const active = fid === inspectFinish;
+                    return (
+                      <button
+                        key={fid}
+                        type="button"
+                        onClick={() => setInspectFinish(fid)}
+                        title={f.name}
+                        aria-label={f.name}
+                        className={`w-8 h-8 rounded-full p-0.5 border transition-all cursor-pointer ${
+                          active ? 'border-brand scale-110' : 'border-transparent hover:border-[#C7BDC2]'
+                        }`}
+                      >
+                        <span
+                          className="block w-full h-full rounded-full border border-black/15"
+                          style={{ background: f.swatchGradient }}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-[#8A8185] uppercase tracking-[0.2em] text-[10px]">Detail</dt>
-                  <dd className="text-[#1A1417] text-right font-light">{inspectPiece.stone}</dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-[#8A8185] uppercase tracking-[0.2em] text-[10px]">Weight</dt>
-                  <dd className="text-[#1A1417] tabular-nums text-right font-light">{inspectPiece.weight}</dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-[#8A8185] uppercase tracking-[0.2em] text-[10px]">Delivery</dt>
-                  <dd className="text-[#1A1417] text-right font-light">{inspectPiece.leadTime}</dd>
-                </div>
-              </dl>
+              </div>
 
+              {/* US Size Selector */}
               <div className="mt-6">
                 <p className="font-sans-luxury text-[10px] tracking-[0.24em] uppercase text-[#8A8185] mb-3">
                   Select US Size
@@ -690,169 +741,29 @@ export const AllProductsSection: React.FC<AllProductsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  addToBag(inspectPiece, inspectSize);
+                  addToCart(inspectPiece, {
+                    size: inspectSize,
+                    finishId: inspectFinish,
+                    openDrawer: true,
+                  });
                   setInspectPiece(null);
-                  setBagOpen(true);
                 }}
                 className="w-full min-h-[48px] px-6 py-3 bg-brand text-white font-sans-luxury text-[11px] font-medium tracking-[0.26em] uppercase hover:bg-brand-hover transition-colors cursor-pointer"
               >
-                Add to Bag · {inspectPiece.priceFormatted}
+                Add to Cart · {inspectPiece.priceFormatted}
               </button>
-              <p className="text-center font-sans-luxury font-light text-[11px] text-[#8A8185]">
-                Complimentary insured FedEx Overnight US delivery · Free resizing
-              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = inspectPiece.id;
+                  setInspectPiece(null);
+                  navigate(`/product/${target}`);
+                }}
+                className="w-full min-h-[42px] border border-[#DDD6DA] text-[#1A1417] font-sans-luxury text-[10px] tracking-[0.24em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer"
+              >
+                View Full Product Page →
+              </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Working U.S. Shopping Bag Slide-Over Drawer */}
-      {bagOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Shopping Bag"
-          className="fixed inset-0 z-50 flex justify-end bg-[#1F0C15]/50"
-          onClick={() => setBagOpen(false)}
-        >
-          <div
-            className="relative w-full max-w-[460px] h-full bg-white text-[#1A1417] border-l border-[#EAEAEA] flex flex-col justify-between overflow-y-auto px-7 md:px-9 py-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <div className="flex items-center justify-between pb-5 border-b border-[#EFECEF]">
-                <span className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.26em] uppercase text-brand">
-                  Shopping Bag ({totalBagCount})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setBagOpen(false)}
-                  aria-label="Close shopping bag"
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 text-[11px] font-sans-luxury tracking-[0.26em] uppercase text-[#5C5357] hover:text-brand cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-
-              {orderConfirmedRef ? (
-                <div className="py-12 border-b border-[#EFECEF]">
-                  <p className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.24em] uppercase text-brand">
-                    Order #{orderConfirmedRef} Confirmed
-                  </p>
-                  <h3 className="font-editorial text-[32px] text-[#1A1417] leading-tight mt-3">
-                    Preparing insured shipment from SoHo.
-                  </h3>
-                  <p className="font-sans-luxury font-light text-[14px] leading-[1.7] text-[#5C5357] mt-4">
-                    Your pieces are queued for final 10× loupe inspection and will ship complimentary via FedEx Priority Overnight with full transit insurance.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOrderConfirmedRef(null);
-                      setBagOpen(false);
-                    }}
-                    className="mt-8 w-full min-h-[48px] bg-brand text-white font-sans-luxury text-[11px] font-medium tracking-[0.26em] uppercase hover:bg-brand-hover transition-colors cursor-pointer"
-                  >
-                    Continue Exploring
-                  </button>
-                </div>
-              ) : bagItems.length === 0 ? (
-                <div className="py-16 text-center">
-                  <p className="font-editorial text-[26px] text-[#1A1417]">
-                    Your atelier bag is empty.
-                  </p>
-                  <p className="font-sans-luxury font-light text-[13px] text-[#6E656A] mt-2">
-                    Select any of our eight Grade-5 titanium pieces to begin.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setBagOpen(false)}
-                    className="mt-7 min-h-[44px] px-6 border border-brand text-brand font-sans-luxury text-[11px] tracking-[0.24em] uppercase hover:bg-brand hover:text-white transition-colors cursor-pointer"
-                  >
-                    Explore All 8 Pieces
-                  </button>
-                </div>
-              ) : (
-                <ul className="divide-y divide-[#EFECEF] mt-2">
-                  {bagItems.map((item) => (
-                    <li
-                      key={`${item.piece.id}-${item.size}`}
-                      className="py-5 flex items-center gap-4"
-                    >
-                      <div className="w-20 h-20 bg-[#F7F5F6] border border-[#EFECEF] p-2 shrink-0 flex items-center justify-center">
-                        <img
-                          src={item.piece.image}
-                          alt={item.piece.name}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-contain mix-blend-multiply"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="font-editorial text-[20px] text-[#1A1417] truncate">
-                            {item.piece.name}
-                          </p>
-                          <span className="font-sans-luxury tabular-nums text-[13px] text-[#1A1417] whitespace-nowrap">
-                            ${(item.piece.price * item.quantity).toLocaleString()}
-                          </span>
-                        </div>
-                        <p className="font-sans-luxury font-light text-[11px] text-[#7A7175] mt-0.5">
-                          Size: {item.size} · {item.piece.leadTime}
-                        </p>
-                        <div className="mt-3 inline-flex items-center border border-[#DDD6DA]">
-                          <button
-                            type="button"
-                            onClick={() => updateBagQuantity(item.piece.id, item.size, -1)}
-                            aria-label={`Decrease quantity of ${item.piece.name}`}
-                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[#F5F2F3] cursor-pointer"
-                          >
-                            −
-                          </button>
-                          <span className="w-8 text-center font-sans-luxury tabular-nums text-[12px]">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateBagQuantity(item.piece.id, item.size, 1)}
-                            aria-label={`Increase quantity of ${item.piece.name}`}
-                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[#F5F2F3] cursor-pointer"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {bagItems.length > 0 && !orderConfirmedRef && (
-              <div className="pt-6 mt-6 border-t border-[#EFECEF] space-y-4">
-                <div className="space-y-2 text-[13px] font-sans-luxury">
-                  <div className="flex justify-between text-[#6E656A] font-light">
-                    <span>Insured US Overnight Delivery</span>
-                    <span className="text-brand">Complimentary</span>
-                  </div>
-                  <div className="flex justify-between items-baseline text-[#1A1417] pt-2 border-t border-[#F2EEF0]">
-                    <span className="uppercase tracking-[0.2em] text-[11px] font-medium">
-                      Subtotal (USD)
-                    </span>
-                    <span className="font-editorial tabular-nums text-[26px]">
-                      ${bagSubtotal.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePlaceOrder}
-                  className="w-full min-h-[48px] px-6 py-3 bg-brand text-white font-sans-luxury text-[11px] font-medium tracking-[0.26em] uppercase hover:bg-brand-hover transition-colors cursor-pointer"
-                >
-                  Place Atelier Order · ${bagSubtotal.toLocaleString()}
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}
