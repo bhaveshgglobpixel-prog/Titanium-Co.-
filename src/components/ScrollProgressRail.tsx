@@ -47,13 +47,13 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
                 type="button"
                 onClick={() => onJumpToProgress(chapter.anchorProgress)}
                 aria-label={`Jump to chapter ${chapter.index}: ${chapter.headline}`}
-                className="group flex items-center gap-2.5 py-1.5 pl-3 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/70 cursor-pointer"
+                className="group flex items-center gap-2.5 py-1.5 pl-3 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-hero-ink)]/70 cursor-pointer"
               >
                 <span
                   className={`font-sans-luxury tabular-nums text-[10px] tracking-[0.22em] transition-opacity duration-200 ${
                     isActive
-                      ? 'text-white opacity-100'
-                      : 'text-white/45 opacity-60 group-hover:opacity-100'
+                      ? 'text-[var(--brand-hero-ink)] opacity-100'
+                      : 'text-[var(--brand-hero-ink)]/75 opacity-65 group-hover:opacity-100'
                   }`}
                 >
                   {chapter.index}
@@ -61,8 +61,8 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
                 <span
                   className={`block h-px transition-all duration-300 ${
                     isActive
-                      ? 'w-6 bg-white'
-                      : 'w-2.5 bg-white/30 group-hover:w-4 group-hover:bg-white/70'
+                      ? 'w-6 bg-[var(--brand-hero-ink)]'
+                      : 'w-2.5 bg-[var(--brand-hero-ink)]/35 group-hover:w-4 group-hover:bg-[var(--brand-hero-ink)]/75'
                   }`}
                   aria-hidden="true"
                 />
@@ -72,9 +72,9 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
         </div>
 
         {/* Continuous Vertical Hairline Track */}
-        <div className="relative w-px h-16 bg-white/15 mr-[1px] overflow-hidden" aria-hidden="true">
+        <div className="relative w-px h-16 bg-[var(--brand-hero-ink)]/20 mr-[1px] overflow-hidden" aria-hidden="true">
           <div
-            className="w-full h-full bg-white/75 origin-top will-change-transform"
+            className="w-full h-full bg-[var(--brand-hero-ink)]/85 origin-top will-change-transform"
             style={{ transform: `scaleY(${Math.max(0.04, progress).toFixed(4)})` }}
           />
         </div>
@@ -82,11 +82,11 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
 
       {/* Mobile Ultra-Slim Bottom Hairline Progress */}
       <div
-        className="md:hidden fixed bottom-0 left-0 right-0 h-[2px] z-30 bg-white/12 pointer-events-none"
+        className="md:hidden fixed bottom-0 left-0 right-0 h-[2px] z-30 bg-[var(--brand-hero-ink)]/20 pointer-events-none"
         aria-hidden="true"
       >
         <div
-          className="h-full w-full bg-white/80 origin-left will-change-transform"
+          className="h-full w-full bg-[var(--brand-hero-ink)] origin-left will-change-transform"
           style={{ transform: `scaleX(${Math.max(0.02, progress).toFixed(4)})` }}
         />
       </div>
@@ -98,11 +98,11 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
           style={{ opacity: introCueOpacity }}
           aria-hidden="true"
         >
-          <span className="font-sans-luxury text-[10px] font-light tracking-[0.34em] uppercase text-white/65 whitespace-nowrap">
+          <span className="font-sans-luxury text-[10px] font-light tracking-[0.34em] uppercase text-[var(--brand-hero-ink)] whitespace-nowrap">
             Scroll to Reveal
           </span>
-          <span className="relative block w-px h-9 bg-white/18 overflow-hidden">
-            <span className="animate-scroll-line absolute inset-x-0 top-0 h-5 bg-white/85" />
+          <span className="relative block w-px h-9 bg-[var(--brand-hero-ink)]/25 overflow-hidden">
+            <span className="animate-scroll-line absolute inset-x-0 top-0 h-5 bg-[var(--brand-hero-ink)]" />
           </span>
         </div>
       )}
@@ -114,11 +114,11 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
           style={{ opacity: finalCueOpacity }}
           aria-hidden="true"
         >
-          <span className="font-sans-luxury text-[10px] font-light tracking-[0.32em] uppercase text-white/65 whitespace-nowrap">
+          <span className="font-sans-luxury text-[10px] font-light tracking-[0.32em] uppercase text-[var(--brand-hero-ink)] whitespace-nowrap">
             Scroll to Collection
           </span>
-          <span className="relative block w-px h-7 bg-white/20 overflow-hidden">
-            <span className="animate-scroll-line absolute inset-x-0 top-0 h-3.5 bg-white/80" />
+          <span className="relative block w-px h-7 bg-[var(--brand-hero-ink)]/25 overflow-hidden">
+            <span className="animate-scroll-line absolute inset-x-0 top-0 h-3.5 bg-[var(--brand-hero-ink)]" />
           </span>
         </div>
       )}

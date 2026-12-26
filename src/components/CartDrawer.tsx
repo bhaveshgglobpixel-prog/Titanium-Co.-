@@ -21,6 +21,7 @@ export const CartDrawer: React.FC = () => {
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'shipping'>('cart');
   const [recipientName, setRecipientName] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -63,6 +64,11 @@ export const CartDrawer: React.FC = () => {
       setFormError('Please enter a valid email address for order confirmation.');
       return;
     }
+    const phoneDigits = recipientPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 7) {
+      setFormError('Please enter a valid phone number for delivery coordination.');
+      return;
+    }
     if (shippingAddress.trim().length < 6) {
       setFormError('Please enter a delivery street address and city.');
       return;
@@ -71,6 +77,7 @@ export const CartDrawer: React.FC = () => {
     const created = placeOrder({
       name: recipientName.trim(),
       email: recipientEmail.trim(),
+      phone: recipientPhone.trim(),
       address: shippingAddress.trim(),
     });
     setConfirmedOrder(created);
@@ -82,16 +89,16 @@ export const CartDrawer: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label="Shopping Cart"
-      className="fixed inset-0 z-50 flex justify-end bg-[#1F0C15]/55 transition-opacity"
+      className="fixed inset-0 z-50 flex justify-end bg-brand/55 transition-opacity"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-[468px] h-full bg-white text-[#1A1417] border-l border-[#EAE4E7] flex flex-col justify-between overflow-y-auto px-7 md:px-9 py-8 shadow-2xl"
+        className="relative w-full max-w-[468px] h-full bg-[var(--card-bg)] text-[#1A1417] border-l border-[var(--brand-surface-tint)]/70 flex flex-col justify-between overflow-y-auto px-7 md:px-9 py-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
           {/* Header */}
-          <div className="flex items-center justify-between pb-5 border-b border-[#EFECEF]">
+          <div className="flex items-center justify-between pb-5 border-b border-[var(--brand-surface-tint)]/65">
             <div className="flex items-center gap-3">
               <span className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.26em] uppercase text-brand">
                 Shopping Cart ({totalCartCount})
@@ -120,7 +127,7 @@ export const CartDrawer: React.FC = () => {
                 Your pieces are queued for final 10× loupe inspection and will depart via complimentary insured FedEx Priority Overnight.
               </p>
 
-              <div className="mt-6 pt-5 border-t border-[#EFECEF] space-y-2.5 text-[12px] font-sans-luxury">
+              <div className="mt-6 pt-5 border-t border-[var(--brand-surface-tint)]/65 space-y-2.5 text-[12px] font-sans-luxury">
                 <div className="flex justify-between">
                   <span className="text-[#8A8185] uppercase tracking-[0.18em] text-[10px]">
                     Order Date
@@ -157,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full min-h-[44px] border border-[#DDD6DA] text-[#1A1417] font-sans-luxury text-[11px] tracking-[0.22em] uppercase hover:border-brand transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] border border-[var(--brand-surface-tint)] text-[#1A1417] font-sans-luxury text-[11px] tracking-[0.22em] uppercase hover:border-brand transition-colors cursor-pointer"
                 >
                   Continue Exploring
                 </button>
@@ -227,7 +234,7 @@ export const CartDrawer: React.FC = () => {
               {formError && (
                 <p
                   role="alert"
-                  className="text-[12px] font-sans-luxury text-[#8B1E2E] bg-[#FDF4F6] border border-[#ECCFD5] px-3.5 py-2.5"
+                  className="text-[12px] font-sans-luxury text-[var(--brand-accent)] bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-accent)]/40 px-3.5 py-2.5"
                 >
                   {formError}
                 </p>
@@ -248,7 +255,7 @@ export const CartDrawer: React.FC = () => {
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
                     placeholder="Claire Laurent"
-                    className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -266,7 +273,26 @@ export const CartDrawer: React.FC = () => {
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder="claire@example.com"
-                    className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-phone"
+                    className="block font-sans-luxury text-[10px] tracking-[0.22em] uppercase text-[#7A7175] mb-1.5"
+                  >
+                    Phone Number
+                  </label>
+                  <input
+                    id="checkout-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    value={recipientPhone}
+                    onChange={(e) => setRecipientPhone(e.target.value)}
+                    placeholder="+1 (212) 555-0194"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -284,12 +310,12 @@ export const CartDrawer: React.FC = () => {
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
                     placeholder="142 Greene St, Apt 4B, New York, NY 10012"
-                    className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#EFECEF] flex items-baseline justify-between">
+              <div className="pt-4 border-t border-[var(--brand-surface-tint)]/65 flex items-baseline justify-between">
                 <span className="font-sans-luxury text-[11px] uppercase tracking-[0.2em] text-[#5C5357]">
                   Total ({totalCartCount} {totalCartCount === 1 ? 'piece' : 'pieces'})
                 </span>
@@ -310,7 +336,7 @@ export const CartDrawer: React.FC = () => {
             </form>
           ) : (
             /* Cart Items List */
-            <ul className="divide-y divide-[#EFECEF] mt-2">
+            <ul className="divide-y divide-[var(--brand-surface-tint)]/65 mt-2">
               {cartItems.map((item) => {
                 const finish = getTitaniumFinish(item.finishId);
                 return (
@@ -324,7 +350,7 @@ export const CartDrawer: React.FC = () => {
                         handleClose();
                         navigate(`/product/${item.piece.id}`);
                       }}
-                      className="w-20 h-24 bg-[#F7F5F6] border border-[#EFECEF] p-2 shrink-0 flex items-center justify-center cursor-pointer hover:border-[#D6CDD1] transition-colors"
+                      className="w-20 h-24 bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 p-2 shrink-0 flex items-center justify-center cursor-pointer hover:border-[var(--brand-surface-tint)] transition-colors"
                     >
                       <img
                         src={item.piece.image}
@@ -363,14 +389,14 @@ export const CartDrawer: React.FC = () => {
                       </div>
 
                       <div className="mt-3.5 flex items-center justify-between gap-3">
-                        <div className="inline-flex items-center border border-[#DDD6DA]">
+                        <div className="inline-flex items-center border border-[var(--brand-surface-tint)]">
                           <button
                             type="button"
                             onClick={() =>
                               updateCartQuantity(item.piece.id, item.size, item.finishId, -1)
                             }
                             aria-label={`Decrease quantity of ${item.piece.name}`}
-                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[#F5F2F3] cursor-pointer"
+                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[var(--brand-surface-tint)]/18 cursor-pointer"
                           >
                             −
                           </button>
@@ -383,7 +409,7 @@ export const CartDrawer: React.FC = () => {
                               updateCartQuantity(item.piece.id, item.size, item.finishId, 1)
                             }
                             aria-label={`Increase quantity of ${item.piece.name}`}
-                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[#F5F2F3] cursor-pointer"
+                            className="w-8 h-8 inline-flex items-center justify-center text-[#1A1417] hover:bg-[var(--brand-surface-tint)]/18 cursor-pointer"
                           >
                             +
                           </button>
@@ -409,7 +435,7 @@ export const CartDrawer: React.FC = () => {
 
         {/* Sticky Subtotal & Checkout Action */}
         {cartItems.length > 0 && !confirmedOrder && checkoutStep === 'cart' && (
-          <div className="pt-6 mt-6 border-t border-[#EFECEF] space-y-4">
+          <div className="pt-6 mt-6 border-t border-[var(--brand-surface-tint)]/65 space-y-4">
             <div className="space-y-2 text-[13px] font-sans-luxury">
               <div className="flex justify-between text-[#6E656A] font-light">
                 <span>Insured Overnight US Delivery</span>
@@ -419,7 +445,7 @@ export const CartDrawer: React.FC = () => {
                 <span>1-Year Complimentary Resizing</span>
                 <span className="text-[#1A1417]">Included</span>
               </div>
-              <div className="flex justify-between items-baseline text-[#1A1417] pt-2.5 border-t border-[#F2EEF0]">
+              <div className="flex justify-between items-baseline text-[#1A1417] pt-2.5 border-t border-[var(--brand-surface-tint)]/65">
                 <span className="uppercase tracking-[0.2em] text-[11px] font-medium">
                   Subtotal (USD)
                 </span>

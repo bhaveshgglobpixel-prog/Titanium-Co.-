@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { COLLECTION_PIECES, getPieceById } from '../data/collection';
 import { getTitaniumFinish, TitaniumFinishId } from '../data/titaniumFinishes';
+import { getModelFinishOverlay } from '../data/finishFilters';
+import { FinishAwareProductImage } from './FinishAwareProductImage';
+import { getProductModelImage } from '../data/productModelImages';
 import { useStore } from '../context/StoreContext';
 
 interface ProductDetailPageProps {
@@ -28,6 +31,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }, [piece.id, piece.sizes, piece.availableFinishes]);
 
   const activeFinish = getTitaniumFinish(selectedFinish);
+  const modelFinishOverlay = getModelFinishOverlay(piece.id, selectedFinish);
+  const mainModelImage = getProductModelImage(piece.id);
   const isSaved = wishlistIds.includes(piece.id);
   const relatedPieces = COLLECTION_PIECES.filter((p) => p.id !== piece.id).slice(0, 4);
 
@@ -80,25 +85,48 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
           {/* Left Studio Plinth Image */}
           <div className="lg:col-span-7 lg:sticky lg:top-[100px]">
-            <div className="w-full aspect-[4/4.3] bg-[#F7F5F6] border border-[#EBE6E8] flex items-center justify-center p-10 md:p-16">
-              <img
+            <div className="group relative w-full aspect-[4/4.3] bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 overflow-hidden flex items-center justify-center p-10 md:p-16">
+              <FinishAwareProductImage
+                pieceId={piece.id}
                 src={piece.image}
-                alt={`${piece.name} — ${piece.subtitle}`}
-                referrerPolicy="no-referrer"
-                className="w-[76%] h-[76%] object-contain mix-blend-multiply select-none"
+                alt={`${piece.name} — ${activeFinish.name}`}
+                finishId={selectedFinish}
+                className={`relative z-10 w-[76%] max-h-[76%] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  mainModelImage ? 'opacity-100 group-hover:opacity-0' : ''
+                }`}
               />
+              {mainModelImage && (
+                <div className="pointer-events-none absolute inset-0 z-10 opacity-0 scale-[1.03] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:scale-100">
+                  <img
+                    src={mainModelImage}
+                    alt={`Model wearing ${piece.name}`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center select-none"
+                  />
+                  {modelFinishOverlay && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 transition-colors duration-300"
+                      style={{
+                        backgroundColor: modelFinishOverlay,
+                        mixBlendMode: 'color',
+                      }}
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-4 mt-4 text-[11px] font-sans-luxury font-light text-[#6E656A]">
-              <div className="border border-[#EFECEF] px-4 py-3.5">
+              <div className="border border-[var(--brand-surface-tint)]/65 px-4 py-3.5">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#8A8185]">Alloy</p>
                 <p className="text-[#1A1417] mt-1">Ti-6Al-4V Grade 5</p>
               </div>
-              <div className="border border-[#EFECEF] px-4 py-3.5">
+              <div className="border border-[var(--brand-surface-tint)]/65 px-4 py-3.5">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#8A8185]">Weight</p>
                 <p className="text-[#1A1417] tabular-nums mt-1">{piece.weight}</p>
               </div>
-              <div className="border border-[#EFECEF] px-4 py-3.5">
+              <div className="border border-[var(--brand-surface-tint)]/65 px-4 py-3.5">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#8A8185]">Dispatch</p>
                 <p className="text-[#1A1417] mt-1">{piece.leadTime}</p>
               </div>
@@ -125,7 +153,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </p>
 
             {/* Metallic Finish Selector */}
-            <div className="mt-8 pt-6 border-t border-[#EFECEF]">
+            <div className="mt-8 pt-6 border-t border-[var(--brand-surface-tint)]/65">
               <div className="flex items-baseline justify-between mb-3.5">
                 <span className="font-sans-luxury text-[10px] tracking-[0.24em] uppercase text-[#8A8185]">
                   Titanium Finish
@@ -145,10 +173,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       onClick={() => setSelectedFinish(fid)}
                       title={fin.name}
                       aria-label={fin.name}
-                      className={`w-9 h-9 rounded-full p-0.5 border transition-all cursor-pointer ${
+                      aria-pressed={active}
+                      className={`w-9 h-9 rounded-full p-0.5 border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)] focus-visible:ring-offset-1 ${
                         active
-                          ? 'border-brand scale-110'
-                          : 'border-transparent hover:border-[#BEB5BA]'
+                          ? 'border-[var(--brand-accent)] ring-1 ring-[var(--brand-accent)] ring-offset-1 scale-110'
+                          : 'border-transparent hover:border-[var(--brand-surface-tint)]'
                       }`}
                     >
                       <span
@@ -189,7 +218,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       className={`min-h-[42px] px-4 text-[12px] font-sans-luxury tabular-nums border transition-colors cursor-pointer ${
                         active
                           ? 'bg-brand text-white border-brand'
-                          : 'bg-white text-[#1A1417] border-[#DDD6DA] hover:border-brand'
+                          : 'bg-white text-[#1A1417] border-[var(--brand-surface-tint)] hover:border-brand'
                       }`}
                     >
                       {size}
@@ -217,8 +246,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 aria-label={isSaved ? 'Remove from saved pieces' : 'Save piece'}
                 className={`min-w-[52px] min-h-[52px] border inline-flex items-center justify-center transition-colors cursor-pointer ${
                   isSaved
-                    ? 'border-brand text-brand bg-[#FAF5F7]'
-                    : 'border-[#DDD6DA] text-[#5C5357] hover:border-brand hover:text-brand'
+                    ? 'border-brand text-brand bg-[var(--brand-surface-tint)]/18'
+                    : 'border-[var(--brand-surface-tint)] text-[#5C5357] hover:border-brand hover:text-brand'
                 }`}
               >
                 <svg
@@ -241,13 +270,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <button
               type="button"
               onClick={() => onOpenInquiry('visit')}
-              className="mt-3 w-full min-h-[44px] border border-[#DDD6DA] text-[#1A1417] font-sans-luxury text-[10px] tracking-[0.22em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer"
+              className="mt-3 w-full min-h-[44px] border border-[var(--brand-surface-tint)] text-[#1A1417] font-sans-luxury text-[10px] tracking-[0.22em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer"
             >
               View in Person at Our SoHo Studio →
             </button>
 
             {/* Full Metallurgy Specifications */}
-            <dl className="mt-9 border-t border-[#EFECEF] divide-y divide-[#EFECEF] text-[12px] font-sans-luxury">
+            <dl className="mt-9 border-t border-[var(--brand-surface-tint)]/65 divide-y divide-[var(--brand-surface-tint)]/65 text-[12px] font-sans-luxury">
               <div className="py-3.5 flex justify-between gap-4">
                 <dt className="text-[#8A8185] uppercase tracking-[0.2em] text-[10px]">Material</dt>
                 <dd className="text-[#1A1417] text-right font-light">{piece.material}</dd>
@@ -271,7 +300,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </div>
 
         {/* Related Pieces */}
-        <section className="mt-24 pt-14 border-t border-[#ECE7EA]">
+        <section className="mt-24 pt-14 border-t border-[var(--brand-surface-tint)]/65">
           <div className="flex items-baseline justify-between gap-4 mb-9">
             <h2 className="font-editorial text-[34px] text-[#1A1417]">
               Continue Exploring
@@ -286,34 +315,48 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {relatedPieces.map((rel) => (
-              <button
-                key={rel.id}
-                type="button"
-                onClick={() => navigate(`/product/${rel.id}`)}
-                className="group text-left cursor-pointer"
-              >
-                <div className="w-full aspect-[4/5] bg-[#F7F5F6] border border-[#EBE6E8] flex items-center justify-center p-8 transition-colors group-hover:bg-[#F3EFF1]">
-                  <img
-                    src={rel.image}
-                    alt={rel.name}
-                    referrerPolicy="no-referrer"
-                    className="w-[76%] h-[76%] object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-106"
-                  />
-                </div>
-                <div className="flex items-baseline justify-between gap-2 mt-3.5">
-                  <span className="font-editorial text-[20px] text-[#1A1417] group-hover:text-brand transition-colors">
-                    {rel.name}
-                  </span>
-                  <span className="font-sans-luxury tabular-nums text-[13px] text-[#1A1417]">
-                    {rel.priceFormatted}
-                  </span>
-                </div>
-                <p className="font-sans-luxury font-light text-[12px] text-[#6E656A] mt-0.5 truncate">
-                  {rel.subtitle}
-                </p>
-              </button>
-            ))}
+            {relatedPieces.map((rel) => {
+              const relModelImage = getProductModelImage(rel.id);
+              return (
+                <button
+                  key={rel.id}
+                  type="button"
+                  onClick={() => navigate(`/product/${rel.id}`)}
+                  className="group text-left cursor-pointer"
+                >
+                  <div className="relative w-full aspect-[4/5] bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 overflow-hidden flex items-center justify-center p-8 transition-colors group-hover:bg-[var(--brand-surface-tint)]/28">
+                    <img
+                      src={rel.image}
+                      alt={rel.name}
+                      referrerPolicy="no-referrer"
+                      className={`relative z-10 w-[76%] h-[76%] object-contain mix-blend-multiply transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        relModelImage ? 'opacity-100 group-hover:opacity-0' : 'group-hover:scale-106'
+                      }`}
+                    />
+                    {relModelImage && (
+                      <img
+                        src={relModelImage}
+                        alt={`Model wearing ${rel.name}`}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="pointer-events-none absolute inset-0 z-10 w-full h-full object-cover object-center opacity-0 scale-[1.04] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:scale-100"
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 mt-3.5">
+                    <span className="font-editorial text-[20px] text-[#1A1417] group-hover:text-brand transition-colors">
+                      {rel.name}
+                    </span>
+                    <span className="font-sans-luxury tabular-nums text-[13px] text-[#1A1417]">
+                      {rel.priceFormatted}
+                    </span>
+                  </div>
+                  <p className="font-sans-luxury font-light text-[12px] text-[#6E656A] mt-0.5 truncate">
+                    {rel.subtitle}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>

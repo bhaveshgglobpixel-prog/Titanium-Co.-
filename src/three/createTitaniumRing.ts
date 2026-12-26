@@ -47,6 +47,8 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
       uTime: { value: 0 },
       uLightDir: { value: new THREE.Vector3(-0.4, 0.75, 0.65).normalize() },
       uRadius: { value: diamondRadius },
+      uTintColor: { value: new THREE.Color(0xffffff) },
+      uTintStrength: { value: 0.0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
@@ -76,6 +78,8 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
       uniform float uTime;
       uniform vec3 uLightDir;
       uniform float uRadius;
+      uniform vec3 uTintColor;
+      uniform float uTintStrength;
 
       varying vec3 vWorldPos;
       varying vec3 vWorldNormal;
@@ -222,18 +226,43 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
                    + pow(max(dot(N, H2), 0.0), 140.0) * 1.6
                    + pow(max(dot(N, H3), 0.0), 160.0) * 1.4;
 
+        // Optional colored diamond / gemstone internal absorption (leaves clear diamond untouched when uTintStrength = 0)
+        vec3 tintedInternal = internalColor;
+        vec3 tintedSurface = surfaceColor;
+        vec3 rimColor = vec3(0.86, 0.92, 1.0);
+
+        if (uTintStrength > 0.001) {
+          // ShaderMaterial outputs directly without Three.js colorspace conversion;
+          // lift linear THREE.Color back to perceptual space for accurate gem hue.
+          vec3 tint = pow(max(uTintColor, vec3(0.0)), vec3(1.0 / 2.2));
+          float bodyLum = clamp(avgRad * 0.44, 0.0, 1.0);
+          vec3 deepShadowGem = tint * 0.32;
+          vec3 midGem = tint * 1.15;
+          vec3 brightFlashGem = mix(tint * 2.25, vec3(0.42, 0.88, 0.62), 0.32);
+
+          vec3 absorbed = mix(deepShadowGem, midGem, smoothstep(0.04, 0.52, bodyLum));
+          absorbed = mix(absorbed, brightFlashGem, smoothstep(0.52, 0.96, bodyLum));
+          // Preserve subtle facet chromatic dispersion variance inside the colored stone
+          absorbed *= mix(vec3(1.0), clamp(rawDisp / max(avgRad, 0.05), 0.78, 1.24), 0.32);
+
+          tintedInternal = mix(internalColor, absorbed, uTintStrength);
+          tintedSurface = mix(surfaceColor, mix(surfaceColor * tint * 2.6, surfaceColor, 0.48), uTintStrength * 0.62);
+          rimColor = mix(rimColor, mix(tint * 1.65, vec3(0.58, 0.90, 0.72), 0.32), uTintStrength);
+        }
+
         // Combine internal diamond brilliance + crisp crown reflection + sharp white sparkles
-        vec3 color = mix(internalColor, surfaceColor, fresnel * 0.58) + vec3(0.98, 0.99, 1.0) * spec;
+        vec3 color = mix(tintedInternal, tintedSurface, fresnel * (uTintStrength > 0.001 ? 0.38 : 0.58))
+                   + vec3(0.98, 0.99, 1.0) * spec;
 
-        // Subtle cool-crystal rim clarity around bezel & girdle facets
+        // Subtle crystal rim clarity around bezel & girdle facets
         float crownAngle = 1.0 - abs(vLocalNormal.y);
-        color += vec3(0.86, 0.92, 1.0) * crownAngle * 0.14;
+        color += rimColor * crownAngle * 0.14;
 
-        // Soft luxury ACES-style highlight rolloff so bright facets gleam crisp white without clipping flat
+        // Soft luxury ACES-style highlight rolloff so bright facets gleam crisp without clipping flat
         color = color / (color + vec3(0.58));
         color = pow(clamp(color, 0.0, 1.0), vec3(0.92));
 
-        // Boost crisp black-to-white brilliance contrast
+        // Boost crisp dark-to-bright brilliance contrast
         color = smoothstep(vec3(0.02), vec3(0.96), color);
 
         gl_FragColor = vec4(color, 1.0);

@@ -31,7 +31,7 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
   galleryCoverRatio = 0,
 }) => {
   const galleryFade = Math.max(0, Math.min(1, 1 - galleryCoverRatio * 2.8));
-  const revealOpacity = smoothstep(0.80, 0.92, progress) * galleryFade;
+  const revealOpacity = smoothstep(0.64, 0.76, progress) * galleryFade;
   if (revealOpacity <= 0.01) return null;
 
   const active = getTitaniumFinish(selectedFinish);
@@ -60,11 +60,11 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
               isMobile ? 'flex-row' : 'flex-row-reverse'
             }`}
           >
-            <span className="font-sans-luxury text-[10px] font-light tracking-[0.28em] uppercase text-white/55 whitespace-nowrap">
+            <span className="font-sans-luxury text-[10px] font-light tracking-[0.28em] uppercase text-[var(--brand-hero-ink)] whitespace-nowrap">
               Ring Finish
             </span>
-            <span className="block w-6 h-px bg-white/30" aria-hidden="true" />
-            <span className="font-editorial text-[21px] md:text-[25px] font-light tracking-[0.03em] text-white whitespace-nowrap transition-opacity duration-200">
+            <span className="block w-6 h-px bg-[var(--brand-hero-ink)]/45" aria-hidden="true" />
+            <span className="font-editorial text-[21px] md:text-[25px] font-light tracking-[0.03em] text-[var(--brand-hero-ink)] whitespace-nowrap transition-opacity duration-200">
               {active.name}
             </span>
           </div>
@@ -86,14 +86,14 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
                   aria-label={`${finish.name} — ${finish.spec}`}
                   title={finish.name}
                   onClick={() => onSelectFinish(finish.id)}
-                  className="group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/85 rounded-full"
+                  className="group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-hero-ink)]/85 rounded-full"
                 >
                   {/* Crisp selection halo */}
                   <span
                     className={`absolute inset-0 rounded-full border transition-all duration-300 ${
                       isSelected
-                        ? 'border-white scale-100 opacity-100 shadow-[0_0_12px_rgba(255,255,255,0.28)]'
-                        : 'border-white/22 scale-90 opacity-60 group-hover:opacity-100 group-hover:border-white/65 group-hover:scale-100'
+                        ? 'border-[var(--brand-hero-ink)] scale-100 opacity-100 shadow-[0_0_12px_rgba(255,255,255,0.22)]'
+                        : 'border-[var(--brand-hero-ink)]/28 scale-90 opacity-60 group-hover:opacity-100 group-hover:border-[var(--brand-hero-ink)]/70 group-hover:scale-100'
                     }`}
                     aria-hidden="true"
                   />
@@ -114,7 +114,7 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
                   {/* Subtle floating finish tooltip on desktop hover */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none hidden md:block absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[#160910]/95 border border-white/15 text-[9px] font-sans-luxury tracking-[0.16em] uppercase text-white/95 whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40"
+                    className="pointer-events-none hidden md:block absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[var(--brand-primary-deep)]/95 border border-[var(--brand-hero-ink)]/35 text-[9px] font-sans-luxury tracking-[0.16em] uppercase text-[var(--brand-hero-ink)] whitespace-nowrap opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-40"
                   >
                     {finish.shortName}
                   </span>
@@ -124,7 +124,7 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
           </div>
 
           {/* Quiet Metallurgy Spec Line */}
-          <p className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.2em] uppercase text-white/55 mt-1.5 whitespace-nowrap">
+          <p className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.2em] uppercase text-[var(--brand-hero-ink)] mt-1.5 whitespace-nowrap">
             {active.spec}
           </p>
 
@@ -132,11 +132,11 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
           <button
             type="button"
             onClick={onReplay}
-            className={`mt-5 md:mt-7 group inline-flex items-center gap-3 py-1.5 text-[10px] md:text-[11px] font-sans-luxury font-normal tracking-[0.28em] uppercase text-white/75 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/70 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`mt-5 md:mt-7 group inline-flex items-center gap-3 py-1.5 text-[10px] md:text-[11px] font-sans-luxury font-normal tracking-[0.28em] uppercase text-[var(--brand-hero-ink)] hover:opacity-75 transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-hero-ink)]/70 whitespace-nowrap shrink-0 cursor-pointer ${
               isMobile ? 'flex-row' : 'flex-row-reverse'
             }`}
           >
-            <span className="block w-6 h-px bg-white/40 group-hover:w-10 group-hover:bg-white transition-all duration-300" />
+            <span className="block w-6 h-px bg-[var(--brand-hero-ink)]/55 group-hover:w-10 group-hover:bg-[var(--brand-hero-ink)] transition-all duration-300" />
             <span>Replay Emergence</span>
           </button>
         </div>

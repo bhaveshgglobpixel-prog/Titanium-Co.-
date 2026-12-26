@@ -65,6 +65,7 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
   onIntroComplete,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const dragHintRef = useRef<HTMLDivElement | null>(null);
   const callbacksRef = useRef({ onWebGLUnavailable, onIntroComplete });
   callbacksRef.current = { onWebGLUnavailable, onIntroComplete };
 
@@ -112,9 +113,9 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     const bgScene = new THREE.Scene();
 
     // Foreground 3D scene: depth finger occluder (renderOrder 1) -> 3D titanium solitaire ring (renderOrder 2)
+    const initialTheme = getBrandTheme(scrollStateRef.current.brandTheme);
     const scene = new THREE.Scene();
-    const initialBrandTheme = getBrandTheme(scrollStateRef.current.brandTheme);
-    scene.fog = new THREE.FogExp2(initialBrandTheme.hexNum, 0.042);
+    scene.fog = new THREE.FogExp2(initialTheme.hexNum, 0.042);
 
     const aspect =
       (container.clientWidth || window.innerWidth) /
@@ -133,6 +134,8 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     const ringAsset = createTitaniumRing(titaniumMaps);
     ringAsset.materials.polishedMetal.bumpMap = titaniumMaps.bumpMap;
     ringAsset.materials.polishedMetal.bumpScale = 0.0012;
+    ringAsset.materials.diamondShader.uniforms.uTintColor.value.setHex(0x0b4d2e);
+    ringAsset.materials.diamondShader.uniforms.uTintStrength.value = 1.0;
     scene.add(ringAsset.group);
 
     // 2. Real Human Model Hand in bgScene (Pass 1) + Pixel-Exact Alpha-Masked Hand Depth Occluder in scene (Pass 2)
@@ -180,22 +183,22 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     bgScene.add(motePoints);
 
     // 4. Balanced Luminous Luxury Studio Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(0xf2edf6, initialBrandTheme.bounceHexNum, 0.85);
+    const hemiLight = new THREE.HemisphereLight(0xf2edf6, initialTheme.bounceHexNum, 0.85);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf6, 2.35);
+    const keyLight = new THREE.DirectionalLight(0xfffaf6, 2.7);
     keyLight.position.set(3.2, 4.8, 4.4);
     scene.add(keyLight);
 
     // Sweeping specular spotlight for live diamond scintillation & titanium luster
-    const sweepLight = new THREE.SpotLight(0xf6f8fc, 3.8, 18, Math.PI / 4.0, 0.72, 1.3);
+    const sweepLight = new THREE.SpotLight(0xf6f8fc, 4.2, 18, Math.PI / 4.0, 0.72, 1.3);
     sweepLight.position.set(-3.6, 2.8, 3.6);
     sweepLight.target.position.set(0.0, 0.0, 0.0);
     scene.add(sweepLight);
     scene.add(sweepLight.target);
 
-    // Crisp rim light separating titanium silhouette cleanly from deep burgundy background
-    const rimLight = new THREE.DirectionalLight(0xf5f8ff, 1.85);
+    // Crisp rim light separating titanium silhouette cleanly from background
+    const rimLight = new THREE.DirectionalLight(0xf5f8ff, 2.25);
     rimLight.position.set(-4.2, 2.8, -3.8);
     scene.add(rimLight);
 
@@ -205,7 +208,7 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     scene.add(skinBounceLight);
 
     // Subtle lower studio bounce
-    const underBounce = new THREE.PointLight(initialBrandTheme.underBounceHexNum, 1.05, 10, 2);
+    const underBounce = new THREE.PointLight(initialTheme.underBounceHexNum, 1.05, 10, 2);
     underBounce.position.set(0.2, -2.2, 1.8);
     scene.add(underBounce);
 
@@ -269,15 +272,65 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     const diamondLightDir = new THREE.Vector3();
     const targetMetalColor = new THREE.Color();
     const targetGalleryColor = new THREE.Color();
+    const orbitEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+    const orbitQuat = new THREE.Quaternion();
     let dampedPointerX = 0;
     let dampedPointerY = 0;
     let heroIdleSpin = 0;
+    let isDragging = false;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let dragYaw = 0;
+    let dragPitch = 0;
+    let velYaw = 0;
+    let velPitch = 0;
+    let lastDragTime = -10;
+    let hasDragged = false;
     let lastTimestamp = performance.now();
     let elapsedTime = 0;
     let introDoneNotified = false;
     let contextLost = false;
     let disposed = false;
     let frameId = 0;
+
+    const handleDragStart = (e: PointerEvent) => {
+      if (scrollStateRef.current.currentProgress >= 0.455) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      hasDragged = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      velYaw = 0;
+      velPitch = 0;
+      lastDragTime = elapsedTime;
+      container.classList.add('cursor-grabbing');
+    };
+
+    const handleDragMove = (e: PointerEvent) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastDragX;
+      const dy = e.clientY - lastDragY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      const dYaw = dx * 0.0095;
+      const dPitch = dy * 0.007;
+      dragYaw += dYaw;
+      dragPitch = THREE.MathUtils.clamp(dragPitch + dPitch, -0.85, 0.85);
+      velYaw = dYaw;
+      velPitch = dPitch;
+      lastDragTime = elapsedTime;
+    };
+
+    const handleDragEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      container.classList.remove('cursor-grabbing');
+    };
+
+    container.addEventListener('pointerdown', handleDragStart);
+    window.addEventListener('pointermove', handleDragMove, { passive: true });
+    window.addEventListener('pointerup', handleDragEnd);
+    window.addEventListener('pointercancel', handleDragEnd);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -348,15 +401,26 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       state.currentProgress = THREE.MathUtils.damp(
         state.currentProgress,
         state.targetProgress,
-        7.8,
+        11.0,
         dt
       );
       dampedPointerX = THREE.MathUtils.damp(dampedPointerX, state.pointerX, 4.5, dt);
       dampedPointerY = THREE.MathUtils.damp(dampedPointerY, state.pointerY, 4.5, dt);
 
-      // Gentle, dignified slow turntable rotation ONLY while resting at top of Hero
-      if (state.currentProgress < 0.015) {
+      // Gentle, dignified slow turntable rotation ONLY while resting at top of Hero (paused while/after dragging)
+      if (state.currentProgress < 0.015 && !isDragging && elapsedTime - lastDragTime > 3.0) {
         heroIdleSpin = (heroIdleSpin + dt * 0.22) % (Math.PI * 2);
+      }
+
+      // Smooth inertial glide after dragging the 3D ring
+      if (!isDragging) {
+        dragYaw += velYaw;
+        dragPitch = THREE.MathUtils.clamp(dragPitch + velPitch, -0.85, 0.85);
+        const inertiaDamp = Math.exp(-4.8 * dt);
+        velYaw *= inertiaDamp;
+        velPitch *= inertiaDamp;
+        if (Math.abs(velYaw) < 0.0001) velYaw = 0;
+        if (Math.abs(velPitch) < 0.0001) velPitch = 0;
       }
 
       evaluateChoreography(
@@ -374,6 +438,12 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       const nextOpacity = sample.canvasOpacity;
       container.style.opacity = nextOpacity.toFixed(4);
 
+      if (dragHintRef.current) {
+        const showHint =
+          !hasDragged && state.introProgress > 0.72 && state.currentProgress < 0.065;
+        dragHintRef.current.style.opacity = showHint ? '1' : '0';
+      }
+
       if (!contextLost && nextOpacity > 0.004) {
         camera.position.copy(sample.cameraPos);
         camera.lookAt(sample.cameraLookAt);
@@ -382,9 +452,14 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
           camera.updateProjectionMatrix();
         }
 
+        // Blend interactive 360° user orbit cleanly back to choreographed alignment before the hand rises
+        const dragWeight = 1 - THREE.MathUtils.smoothstep(state.currentProgress, 0.34, 0.45);
+        orbitEuler.set(dragPitch * dragWeight, dragYaw * dragWeight, 0, 'YXZ');
+        orbitQuat.setFromEuler(orbitEuler);
+
         // Update 3D Titanium Solitaire Ring + real-skin contact grounding
         ringAsset.group.position.copy(sample.ringPos);
-        ringAsset.group.quaternion.copy(sample.ringQuat);
+        ringAsset.group.quaternion.copy(orbitQuat).multiply(sample.ringQuat);
         ringAsset.group.scale.setScalar(sample.ringScale);
         ringAsset.materials.contactShadow.opacity = sample.contactShadowOpacity;
         ringAsset.materials.galleryShadow.opacity = sample.galleryShadowOpacity;
@@ -441,6 +516,10 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
         // Update studio lighting & warm real-skin bounce light beneath the cathedral crown
         keyLight.position.copy(sample.keyLightPos);
         sweepLight.position.copy(sample.sweepLightPos);
+        if (dragWeight > 0.05) {
+          sweepLight.position.x += Math.sin(dragYaw * dragWeight) * 1.45;
+          sweepLight.position.y += Math.sin(dragPitch * dragWeight) * 0.65;
+        }
         sweepLight.intensity = sample.sweepLightIntensity;
         sweepLight.target.position.copy(sample.ringPos);
         sweepLight.target.updateMatrixWorld();
@@ -512,13 +591,13 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
           dt
         );
 
-        // Live sync 3D scene fog & studio under-bounce with active primary website theme
-        const activeBrandTheme = getBrandTheme(state.brandTheme);
+        // Keep Hero 3D scene fog & studio under-bounce matched to active brand theme
+        const activeTheme = getBrandTheme(state.brandTheme);
         if (scene.fog instanceof THREE.FogExp2) {
-          scene.fog.color.setHex(activeBrandTheme.hexNum);
+          scene.fog.color.setHex(activeTheme.hexNum);
         }
-        hemiLight.groundColor.setHex(activeBrandTheme.bounceHexNum);
-        underBounce.color.setHex(activeBrandTheme.underBounceHexNum);
+        hemiLight.groundColor.setHex(activeTheme.bounceHexNum);
+        underBounce.color.setHex(activeTheme.underBounceHexNum);
 
         // Live 58-facet Brilliant Diamond scintillation
         diamondLightDir.copy(sample.sweepLightPos).sub(sample.ringPos).normalize();
@@ -546,6 +625,10 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       window.removeEventListener('resize', handleResize);
+      container.removeEventListener('pointerdown', handleDragStart);
+      window.removeEventListener('pointermove', handleDragMove);
+      window.removeEventListener('pointerup', handleDragEnd);
+      window.removeEventListener('pointercancel', handleDragEnd);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
@@ -568,8 +651,30 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
   return (
     <div
       ref={mountRef}
-      className="absolute inset-0 z-15 w-full h-full pointer-events-none will-change-[opacity]"
+      style={{ touchAction: 'pan-y' }}
+      className="absolute inset-0 z-15 w-full h-full pointer-events-auto cursor-grab select-none will-change-[opacity]"
       aria-hidden="true"
-    />
+    >
+      <div
+        ref={dragHintRef}
+        className="pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 text-[10px] font-sans-luxury font-light tracking-[0.26em] uppercase text-white/50 opacity-0 transition-opacity duration-500 whitespace-nowrap"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a9 9 0 1 0 9 9" />
+          <path d="M17 3h4v4" />
+        </svg>
+        <span>Drag to rotate · 360°</span>
+      </div>
+    </div>
   );
 };

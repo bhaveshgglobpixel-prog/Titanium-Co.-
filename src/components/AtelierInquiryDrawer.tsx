@@ -81,16 +81,16 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'custom' ? 'Start a custom titanium piece' : 'Book a SoHo studio visit'}
-      className="fixed inset-0 z-50 flex justify-end bg-[#1F0C15]/50"
+      className="fixed inset-0 z-50 flex justify-end bg-brand/50"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[480px] h-full bg-white text-[#1A1417] border-l border-[#EAE4E7] flex flex-col justify-between overflow-y-auto px-7 md:px-10 py-8"
+        className="relative w-full max-w-[480px] h-full bg-white text-[#1A1417] border-l border-[var(--brand-surface-tint)]/70 flex flex-col justify-between overflow-y-auto px-7 md:px-10 py-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
           {/* Top Header */}
-          <div className="flex items-center justify-between pb-5 border-b border-[#EFECEF]">
+          <div className="flex items-center justify-between pb-5 border-b border-[var(--brand-surface-tint)]/65">
             <span className="font-sans-luxury text-[11px] tracking-[0.26em] uppercase text-[#7A7175]">
               SoHo Atelier · New York
             </span>
@@ -108,7 +108,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
           <div
             role="tablist"
             aria-label="Inquiry type"
-            className="grid grid-cols-2 border border-[#DDD6DA] p-0.5 mt-6"
+            className="grid grid-cols-2 border border-[var(--brand-surface-tint)] p-0.5 mt-6"
           >
             <button
               role="tab"
@@ -147,7 +147,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
           </div>
 
           {confirmationRef ? (
-            <div className="mt-10 py-8 border-y border-[#EFECEF]">
+            <div className="mt-10 py-8 border-y border-[var(--brand-surface-tint)]/65">
               <p className="font-sans-luxury tabular-nums text-[11px] font-medium tracking-[0.24em] uppercase text-brand">
                 Reference {confirmationRef} Confirmed
               </p>
@@ -200,7 +200,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                           className={`min-h-[40px] px-3 text-[12px] font-sans-luxury border transition-colors cursor-pointer whitespace-nowrap ${
                             pieceType === item
                               ? 'bg-brand text-white border-brand'
-                              : 'bg-white text-[#1A1417] border-[#DDD6DA] hover:border-brand'
+                              : 'bg-white text-[#1A1417] border-[var(--brand-surface-tint)] hover:border-brand'
                           }`}
                         >
                           {item}
@@ -222,7 +222,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                           className={`min-h-[40px] px-3 text-[12px] font-sans-luxury border transition-colors cursor-pointer whitespace-nowrap ${
                             finish === item
                               ? 'bg-brand text-white border-brand'
-                              : 'bg-white text-[#1A1417] border-[#DDD6DA] hover:border-brand'
+                              : 'bg-white text-[#1A1417] border-[var(--brand-surface-tint)] hover:border-brand'
                           }`}
                         >
                           {item}
@@ -245,7 +245,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                         className={`min-h-[40px] px-3 text-[12px] font-sans-luxury tabular-nums border transition-colors cursor-pointer whitespace-nowrap ${
                           visitSlot === slot
                             ? 'bg-brand text-white border-brand'
-                            : 'bg-white text-[#1A1417] border-[#DDD6DA] hover:border-brand'
+                            : 'bg-white text-[#1A1417] border-[var(--brand-surface-tint)] hover:border-brand'
                         }`}
                       >
                         {slot}
@@ -269,7 +269,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jordan Ellis"
-                    className="w-full min-h-[44px] px-3.5 bg-white border border-[#D8D0D4] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 bg-white border border-[var(--brand-surface-tint)] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="jordan@example.com"
-                    className="w-full min-h-[44px] px-3.5 bg-white border border-[#D8D0D4] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 bg-white border border-[var(--brand-surface-tint)] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -307,13 +307,13 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
                         ? 'Ring size, stone carat, or target date...'
                         : 'Pieces you would like set aside or care check needed...'
                     }
-                    className="w-full p-3.5 bg-white border border-[#D8D0D4] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand resize-none"
+                    className="w-full p-3.5 bg-white border border-[var(--brand-surface-tint)] text-[14px] font-sans-luxury text-[#1A1417] placeholder:text-[#A3999E] focus:outline-none focus:border-brand resize-none"
                   />
                 </div>
               </div>
 
               {error && (
-                <p role="alert" className="font-sans-luxury text-[12px] text-[#8E243B]">
+                <p role="alert" className="font-sans-luxury text-[12px] text-[var(--brand-accent)]">
                   {error}
                 </p>
               )}
@@ -328,7 +328,7 @@ export const AtelierInquiryDrawer: React.FC<AtelierInquiryDrawerProps> = ({
           )}
         </div>
 
-        <p className="font-sans-luxury font-light text-[11px] text-[#8A8185] pt-6 mt-6 border-t border-[#EFECEF]">
+        <p className="font-sans-luxury font-light text-[11px] text-[#8A8185] pt-6 mt-6 border-t border-[var(--brand-surface-tint)]/65">
           Direct bench reply within 24 hours · 48 Mercer St, SoHo, New York
         </p>
       </div>

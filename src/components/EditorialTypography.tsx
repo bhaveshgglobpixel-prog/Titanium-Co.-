@@ -116,32 +116,32 @@ export const EditorialTypography: React.FC<EditorialTypographyProps> = ({
                   isRightDesktop ? 'flex-row-reverse' : 'flex-row'
                 }`}
               >
-                <span className="font-sans-luxury tabular-nums text-[11px] md:text-xs font-normal tracking-[0.3em] text-white/85">
+                <span className="font-sans-luxury tabular-nums text-[11px] md:text-xs font-normal tracking-[0.3em] text-[var(--brand-hero-ink)]">
                   {chapter.index}
                 </span>
-                <span className="block w-9 md:w-12 h-px bg-white/35" aria-hidden="true" />
-                <span className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.26em] text-white/60 uppercase whitespace-nowrap">
+                <span className="block w-9 md:w-12 h-px bg-[var(--brand-hero-ink)]/45" aria-hidden="true" />
+                <span className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.26em] text-[var(--brand-hero-ink)] uppercase whitespace-nowrap">
                   {chapter.label}
                 </span>
               </div>
 
               {/* Primary Editorial Display Headline */}
-              <h1 className="font-editorial font-light text-white tracking-[0.06em] leading-[1.04] [text-wrap:balance] text-[clamp(1.95rem,3.6vw,3.4rem)]">
+              <h1 className="font-editorial font-light text-[var(--brand-hero-ink)] tracking-[0.06em] leading-[1.04] [text-wrap:balance] text-[clamp(1.95rem,3.6vw,3.4rem)]">
                 {chapter.headline}
               </h1>
 
               {/* Quiet Editorial Narrative */}
-              <p className="font-sans-luxury font-light text-white/78 tracking-[0.02em] leading-[1.7] mt-3.5 md:mt-5 text-[13px] md:text-[14px] max-w-[34ch]">
+              <p className="font-sans-luxury font-light text-[var(--brand-hero-ink)] tracking-[0.02em] leading-[1.7] mt-3.5 md:mt-5 text-[13px] md:text-[14px] max-w-[34ch]">
                 {chapter.subtitle}
               </p>
 
               {/* Unboxed Architectural Craft Metadata Line */}
               <div
-                className={`mt-4 md:mt-6 pt-3.5 md:pt-4 border-t border-white/15 w-full max-w-[260px] ${
+                className={`mt-4 md:mt-6 pt-3.5 md:pt-4 border-t border-[var(--brand-hero-ink)]/25 w-full max-w-[260px] ${
                   isRightDesktop ? 'ml-auto' : ''
                 }`}
               >
-                <p className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.22em] uppercase text-white/55">
+                <p className="font-sans-luxury text-[10px] md:text-[11px] font-light tracking-[0.22em] uppercase text-[var(--brand-hero-ink)]">
                   {chapter.detail}
                 </p>
               </div>
@@ -151,9 +151,9 @@ export const EditorialTypography: React.FC<EditorialTypographyProps> = ({
                   <button
                     type="button"
                     onClick={onReplay}
-                    className="group inline-flex items-center gap-3 py-2 text-[11px] font-sans-luxury font-normal tracking-[0.28em] uppercase text-white/85 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/70 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="group inline-flex items-center gap-3 py-2 text-[11px] font-sans-luxury font-normal tracking-[0.28em] uppercase text-[var(--brand-hero-ink)] hover:opacity-75 transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--brand-hero-ink)]/70 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span className="block w-6 h-px bg-white/45 group-hover:w-11 group-hover:bg-white transition-all duration-300" />
+                    <span className="block w-6 h-px bg-[var(--brand-hero-ink)]/55 group-hover:w-11 group-hover:bg-[var(--brand-hero-ink)] transition-all duration-300" />
                     <span>Replay Emergence</span>
                   </button>
                 </div>

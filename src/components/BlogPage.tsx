@@ -29,7 +29,7 @@ export const BlogPage: React.FC = () => {
   return (
     <main className="w-full bg-white text-[#1A1417] pt-24 md:pt-28 pb-24">
       {/* Masthead */}
-      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-12 border-b border-[#ECE7EA]">
+      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-12 border-b border-[var(--brand-surface-tint)]/65">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-2 text-[11px] font-sans-luxury tracking-[0.2em] uppercase text-[#8A8185] mb-5"
@@ -61,7 +61,7 @@ export const BlogPage: React.FC = () => {
       </section>
 
       {/* Featured Article Hero */}
-      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-14 border-b border-[#ECE7EA]">
+      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-14 border-b border-[var(--brand-surface-tint)]/65">
         <div
           onClick={() => navigate(`/blog/${featuredHero.slug}`)}
           role="button"
@@ -74,7 +74,7 @@ export const BlogPage: React.FC = () => {
           }}
           className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center cursor-pointer"
         >
-          <div className="lg:col-span-7 overflow-hidden bg-[#F4F1F2] aspect-[16/10]">
+          <div className="lg:col-span-7 overflow-hidden bg-[var(--brand-surface-tint)]/18 aspect-[16/10]">
             <img
               src={featuredHero.coverImage}
               alt={featuredHero.coverAlt}
@@ -127,7 +127,7 @@ export const BlogPage: React.FC = () => {
                   className={`min-h-[38px] px-3.5 text-[10px] font-sans-luxury tracking-[0.2em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-brand text-white'
-                      : 'text-[#5C5357] hover:text-[#1A1417] hover:bg-[#F7F4F5]'
+                      : 'text-[#5C5357] hover:text-[#1A1417] hover:bg-[var(--brand-surface-tint)]/18'
                   }`}
                 >
                   {cat === 'All' ? 'All Stories' : cat}
@@ -153,7 +153,7 @@ export const BlogPage: React.FC = () => {
               }}
               className="group flex flex-col cursor-pointer"
             >
-              <div className="w-full aspect-[16/10] bg-[#F4F1F2] overflow-hidden">
+              <div className="w-full aspect-[16/10] bg-[var(--brand-surface-tint)]/18 overflow-hidden">
                 <img
                   src={article.coverImage}
                   alt={article.coverAlt}
@@ -187,13 +187,13 @@ export const BlogPage: React.FC = () => {
 
       {/* Featured Stories Strip & Bench Newsletter */}
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-12 border-t border-[#ECE7EA]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-12 border-t border-[var(--brand-surface-tint)]/65">
           {/* Featured Stories Index */}
           <div className="lg:col-span-7">
             <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-[#8A8185] mb-5">
               Essential Bench Guides
             </p>
-            <div className="divide-y divide-[#EFECEF] border-t border-b border-[#EFECEF]">
+            <div className="divide-y divide-[var(--brand-surface-tint)]/65 border-t border-b border-[var(--brand-surface-tint)]/65">
               {featuredStories.map((story, idx) => (
                 <button
                   key={story.slug}
@@ -223,7 +223,7 @@ export const BlogPage: React.FC = () => {
           </div>
 
           {/* Monthly Bench Letter Signup */}
-          <div className="lg:col-span-5 bg-[#FAF8F9] border border-[#ECE7EA] p-8 md:p-10 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-8 md:p-10 flex flex-col justify-between">
             <div>
               <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
                 The Bench Letter
@@ -237,7 +237,7 @@ export const BlogPage: React.FC = () => {
             </div>
 
             {newsletterSaved ? (
-              <p className="mt-8 py-4 border-t border-[#E6DFE3] font-sans-luxury text-[12px] text-brand">
+              <p className="mt-8 py-4 border-t border-[var(--brand-surface-tint)]/65 font-sans-luxury text-[12px] text-brand">
                 Thank you. You are on the list for the next SoHo Bench Letter.
               </p>
             ) : (
@@ -252,7 +252,7 @@ export const BlogPage: React.FC = () => {
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="w-full min-h-[46px] px-4 bg-white border border-[#DCD4D8] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                  className="w-full min-h-[46px] px-4 bg-white border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                 />
                 <button
                   type="submit"

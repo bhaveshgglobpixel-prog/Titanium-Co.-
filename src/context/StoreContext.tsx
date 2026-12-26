@@ -130,7 +130,12 @@ interface StoreContextValue {
   ) => void;
   removeFromCart: (pieceId: string, size: string, finishId: TitaniumFinishId) => void;
   clearCart: () => void;
-  placeOrder: (shippingDetails?: { name?: string; email?: string; address?: string }) => ClientOrder;
+  placeOrder: (shippingDetails?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+  }) => ClientOrder;
 
   // Account & Auth
   user: ClientAccount | null;
@@ -142,6 +147,8 @@ interface StoreContextValue {
   orders: ClientOrder[];
   wishlistIds: string[];
   toggleWishlist: (pieceId: string) => void;
+  wishlistOpen: boolean;
+  setWishlistOpen: (open: boolean) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -176,6 +183,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
 
   const [orders, setOrders] = useState<ClientOrder[]>(() => {
     try {
@@ -519,6 +527,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       orders,
       wishlistIds,
       toggleWishlist,
+      wishlistOpen,
+      setWishlistOpen,
     }),
     [
       route,
@@ -542,6 +552,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       orders,
       wishlistIds,
       toggleWishlist,
+      wishlistOpen,
     ]
   );
 

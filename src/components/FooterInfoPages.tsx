@@ -24,7 +24,7 @@ const PageMasthead: React.FC<{
 }> = ({ crumb, eyebrow, title, subtitle }) => {
   const { navigate } = useStore();
   return (
-    <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-12 border-b border-[#ECE7EA]">
+    <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-12 border-b border-[var(--brand-surface-tint)]/65">
       <nav
         aria-label="Breadcrumb"
         className="flex items-center gap-2 text-[11px] font-sans-luxury tracking-[0.2em] uppercase text-[#8A8185] mb-5"
@@ -106,7 +106,7 @@ const PrivacyPolicyView: React.FC = () => {
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-[#FAF8F9] border border-[#ECE7EA] p-7">
+            <div className="bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-7">
               <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
                 Our Privacy Pledge
               </p>
@@ -127,7 +127,7 @@ const PrivacyPolicyView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-8 divide-y divide-[#ECE7EA] border-t border-b border-[#ECE7EA]">
+          <div className="lg:col-span-8 divide-y divide-[var(--brand-surface-tint)]/65 border-t border-b border-[var(--brand-surface-tint)]/65">
             {sections.map((item) => (
               <div key={item.num} className="py-8 grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-4">
@@ -242,7 +242,7 @@ const FaqView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => void }> =
       />
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-14">
         {/* Search & Filter Row */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-8 border-b border-[#ECE7EA]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-8 border-b border-[var(--brand-surface-tint)]/65">
           <div className="flex flex-wrap items-center gap-1.5" role="tablist">
             {categories.map((cat) => {
               const active = selectedCat === cat;
@@ -259,7 +259,7 @@ const FaqView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => void }> =
                   className={`min-h-[38px] px-4 text-[10px] font-sans-luxury tracking-[0.2em] uppercase transition-colors cursor-pointer ${
                     active
                       ? 'bg-brand text-white'
-                      : 'text-[#5C5357] hover:text-[#1A1417] hover:bg-[#F7F4F5]'
+                      : 'text-[#5C5357] hover:text-[#1A1417] hover:bg-[var(--brand-surface-tint)]/18'
                   }`}
                 >
                   {cat}
@@ -278,13 +278,13 @@ const FaqView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => void }> =
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search sizing, titanium, shipping…"
-              className="w-full min-h-[42px] px-4 bg-[#FAF8F9] border border-[#DCD4D8] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+              className="w-full min-h-[42px] px-4 bg-[var(--brand-surface-tint)]/20 border border-[var(--brand-surface-tint)]/80 text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
             />
           </div>
         </div>
 
         {/* Accordion List */}
-        <div className="mt-4 divide-y divide-[#ECE7EA] border-b border-[#ECE7EA]">
+        <div className="mt-4 divide-y divide-[var(--brand-surface-tint)]/65 border-b border-[var(--brand-surface-tint)]/65">
           {filtered.length === 0 ? (
             <p className="py-12 font-sans-luxury font-light text-[14px] text-[#6E656A]">
               No matching questions found. Try clearing your search or contact our SoHo concierge directly.
@@ -310,7 +310,7 @@ const FaqView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => void }> =
                     </div>
                     <span
                       aria-hidden="true"
-                      className="w-9 h-9 border border-[#E2D9DD] inline-flex items-center justify-center shrink-0 text-[#1A1417] text-[18px] font-light"
+                      className="w-9 h-9 border border-[var(--brand-surface-tint)]/65 inline-flex items-center justify-center shrink-0 text-[#1A1417] text-[18px] font-light"
                     >
                       {isOpen ? '−' : '+'}
                     </span>
@@ -327,7 +327,7 @@ const FaqView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => void }> =
         </div>
 
         {/* Direct Support Strip */}
-        <div className="mt-14 bg-[#FAF8F9] border border-[#ECE7EA] p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="mt-14 bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
               Still have a question?
@@ -398,7 +398,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Left: Direct Channels */}
           <div className="lg:col-span-5 space-y-8">
-            <div className="border-b border-[#ECE7EA] pb-7">
+            <div className="border-b border-[var(--brand-surface-tint)]/65 pb-7">
               <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
                 SoHo Flagship Studio
               </p>
@@ -422,7 +422,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="bg-[#FAF8F9] border border-[#ECE7EA] p-6">
+              <div className="bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-6">
                 <p className="font-sans-luxury text-[10px] tracking-[0.22em] uppercase text-[#8A8185]">
                   Client Concierge
                 </p>
@@ -433,7 +433,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                   Replies within 4 business hours
                 </p>
               </div>
-              <div className="bg-[#FAF8F9] border border-[#ECE7EA] p-6">
+              <div className="bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-6">
                 <p className="font-sans-luxury text-[10px] tracking-[0.22em] uppercase text-[#8A8185]">
                   Telephone (U.S.)
                 </p>
@@ -448,7 +448,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
           </div>
 
           {/* Right: Interactive Contact Form */}
-          <div className="lg:col-span-7 bg-[#FAF8F9] border border-[#ECE7EA] p-8 md:p-10">
+          <div className="lg:col-span-7 bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-8 md:p-10">
             <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
               Send a Direct Note
             </p>
@@ -457,7 +457,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
             </h2>
 
             {submittedRef ? (
-              <div className="mt-8 bg-white border border-[#DED5DA] p-7">
+              <div className="mt-8 bg-white border border-[var(--brand-surface-tint)] p-7">
                 <p className="font-sans-luxury text-[10px] tracking-[0.24em] uppercase text-brand">
                   Inquiry Received · Reference {submittedRef}
                 </p>
@@ -488,7 +488,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Claire Laurent"
-                      className="w-full min-h-[46px] px-4 bg-white border border-[#DCD4D8] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                      className="w-full min-h-[46px] px-4 bg-white border border-[var(--brand-surface-tint)] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
@@ -501,7 +501,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@domain.com"
-                      className="w-full min-h-[46px] px-4 bg-white border border-[#DCD4D8] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                      className="w-full min-h-[46px] px-4 bg-white border border-[var(--brand-surface-tint)] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -515,7 +515,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                       id="contact-topic"
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
-                      className="w-full min-h-[46px] px-4 bg-white border border-[#DCD4D8] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                      className="w-full min-h-[46px] px-4 bg-white border border-[var(--brand-surface-tint)] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                     >
                       <option>Order & Shipping Support</option>
                       <option>Ring Sizing & Resizing</option>
@@ -534,7 +534,7 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                       value={orderRef}
                       onChange={(e) => setOrderRef(e.target.value)}
                       placeholder="TC-2026-8419"
-                      className="w-full min-h-[46px] px-4 bg-white border border-[#DCD4D8] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                      className="w-full min-h-[46px] px-4 bg-white border border-[var(--brand-surface-tint)] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
@@ -549,12 +549,12 @@ const ContactUsView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => voi
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="How can our New York atelier assist you today?"
-                    className="w-full p-4 bg-white border border-[#DCD4D8] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full p-4 bg-white border border-[var(--brand-surface-tint)] text-[13.5px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 {error && (
-                  <p role="alert" className="font-sans-luxury text-[12px] text-[#8E243B]">
+                  <p role="alert" className="font-sans-luxury text-[12px] text-[var(--brand-accent)]">
                     {error}
                   </p>
                 )}
@@ -696,7 +696,7 @@ const TrackOrderView: React.FC = () => {
               value={queryId}
               onChange={(e) => setQueryId(e.target.value)}
               placeholder="Enter Order Number (e.g. TC-2026-8419)"
-              className="flex-1 min-h-[50px] px-4 bg-[#FAF8F9] border border-[#DCD4D8] text-[14px] font-sans-luxury uppercase tracking-[0.08em] text-[#1A1417] focus:outline-none focus:border-brand"
+              className="flex-1 min-h-[50px] px-4 bg-[var(--brand-surface-tint)]/20 border border-[var(--brand-surface-tint)]/80 text-[14px] font-sans-luxury uppercase tracking-[0.08em] text-[#1A1417] focus:outline-none focus:border-brand"
             />
             <button
               type="submit"
@@ -714,7 +714,7 @@ const TrackOrderView: React.FC = () => {
                 key={o.orderId}
                 type="button"
                 onClick={() => lookupOrder(o.orderId)}
-                className="px-2.5 py-1 border border-[#DDD5D9] text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer tabular-nums"
+                className="px-2.5 py-1 border border-[var(--brand-surface-tint)] text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer tabular-nums"
               >
                 {o.orderId}
               </button>
@@ -724,7 +724,7 @@ const TrackOrderView: React.FC = () => {
                 key={sampleId}
                 type="button"
                 onClick={() => lookupOrder(sampleId)}
-                className="px-2.5 py-1 border border-[#DDD5D9] text-[#4C4448] hover:border-brand hover:text-brand transition-colors cursor-pointer tabular-nums"
+                className="px-2.5 py-1 border border-[var(--brand-surface-tint)] text-[#4C4448] hover:border-brand hover:text-brand transition-colors cursor-pointer tabular-nums"
               >
                 {sampleId}
               </button>
@@ -732,7 +732,7 @@ const TrackOrderView: React.FC = () => {
           </div>
 
           {notFoundError && (
-            <p role="alert" className="mt-5 font-sans-luxury text-[13px] text-[#8E243B]">
+            <p role="alert" className="mt-5 font-sans-luxury text-[13px] text-[var(--brand-accent)]">
               {notFoundError}
             </p>
           )}
@@ -740,8 +740,8 @@ const TrackOrderView: React.FC = () => {
 
         {/* Live Tracking Timeline Card */}
         {activeShipment && (
-          <div className="mt-12 border border-[#E5DDE1] bg-[#FAF8F9] p-7 md:p-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E5DDE1]">
+          <div className="mt-12 border border-[var(--brand-surface-tint)]/80 bg-[var(--brand-surface-tint)]/25 p-7 md:p-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--brand-surface-tint)]/70">
               <div>
                 <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
                   Order {activeShipment.orderId} · Placed {activeShipment.placedDate}
@@ -759,7 +759,7 @@ const TrackOrderView: React.FC = () => {
             </div>
 
             {/* 5-Stage Progress Stepper */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-6 py-8 border-b border-[#E5DDE1]">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-6 py-8 border-b border-[var(--brand-surface-tint)]/70">
               {TRACKING_STAGES.map((stage, idx) => {
                 const done = idx <= activeShipment.stageIndex;
                 const current = idx === activeShipment.stageIndex;
@@ -770,14 +770,14 @@ const TrackOrderView: React.FC = () => {
                         className={`w-7 h-7 inline-flex items-center justify-center text-[10px] font-sans-luxury tabular-nums border ${
                           done
                             ? 'bg-brand border-brand text-white'
-                            : 'bg-white border-[#D5CCD0] text-[#9A9095]'
+                            : 'bg-white border-[var(--brand-surface-tint)] text-[#9A9095]'
                         }`}
                       >
                         0{idx + 1}
                       </span>
                       <span
                         className={`hidden md:block flex-1 h-px ${
-                          idx < activeShipment.stageIndex ? 'bg-brand' : 'bg-[#DCD4D8]'
+                          idx < activeShipment.stageIndex ? 'bg-brand' : 'bg-[var(--brand-surface-tint)]'
                         }`}
                       />
                     </div>
@@ -819,7 +819,7 @@ const TrackOrderView: React.FC = () => {
           </div>
         )}
 
-        <div className="mt-12 pt-8 border-t border-[#ECE7EA] flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-12 pt-8 border-t border-[var(--brand-surface-tint)]/65 flex flex-wrap items-center justify-between gap-4">
           <p className="font-sans-luxury font-light text-[13px] text-[#6E656A]">
             Need to adjust a delivery address or signature window? Our SoHo desk coordinates directly with FedEx Priority Overnight.
           </p>
@@ -860,7 +860,7 @@ const OurCompanyView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => vo
       />
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-16 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 overflow-hidden bg-[#F4F1F2] aspect-[4/3]">
+          <div className="lg:col-span-6 overflow-hidden bg-[var(--brand-surface-tint)]/18 aspect-[4/3]">
             <img
               src={sohoAtelierImg}
               alt="Titanium & Co. SoHo New York studio interior"
@@ -900,7 +900,7 @@ const OurCompanyView: React.FC<{ onOpenInquiry: (mode: 'custom' | 'visit') => vo
         </div>
 
         {/* Key Numbers Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-b border-[#ECE7EA] py-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-b border-[var(--brand-surface-tint)]/65 py-12">
           {metrics.map((m) => (
             <div key={m.label}>
               <p className="font-editorial text-[38px] sm:text-[44px] text-brand tabular-nums leading-none">
@@ -993,7 +993,7 @@ const CareersView: React.FC = () => {
             <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-[#8A8185] mb-5">
               Open Positions · 0{OPEN_ROLES.length} Roles
             </p>
-            <div className="divide-y divide-[#ECE7EA] border-t border-b border-[#ECE7EA]">
+            <div className="divide-y divide-[var(--brand-surface-tint)]/65 border-t border-b border-[var(--brand-surface-tint)]/65">
               {OPEN_ROLES.map((role) => {
                 const isSelected = selectedRole === role.title;
                 return (
@@ -1018,7 +1018,7 @@ const CareersView: React.FC = () => {
                       className={`min-h-[42px] px-5 font-sans-luxury text-[10px] tracking-[0.22em] uppercase shrink-0 transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-brand text-white'
-                          : 'border border-[#D8D0D4] text-[#1A1417] hover:border-brand hover:text-brand'
+                          : 'border border-[var(--brand-surface-tint)] text-[#1A1417] hover:border-brand hover:text-brand'
                       }`}
                     >
                       {isSelected ? 'Selected' : 'Apply →'}
@@ -1030,7 +1030,7 @@ const CareersView: React.FC = () => {
           </div>
 
           {/* Direct Application Form */}
-          <div className="lg:col-span-5 bg-[#FAF8F9] border border-[#ECE7EA] p-8">
+          <div className="lg:col-span-5 bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-surface-tint)]/70 p-8">
             <p className="font-sans-luxury text-[10px] tracking-[0.26em] uppercase text-brand">
               Direct Studio Application
             </p>
@@ -1039,7 +1039,7 @@ const CareersView: React.FC = () => {
             </h3>
 
             {submitted ? (
-              <div className="mt-6 bg-white border border-[#DED5DA] p-6">
+              <div className="mt-6 bg-white border border-[var(--brand-surface-tint)] p-6">
                 <p className="font-sans-luxury text-[11px] font-medium tracking-[0.2em] uppercase text-brand">
                   Application Received
                 </p>
@@ -1059,7 +1059,7 @@ const CareersView: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full min-h-[44px] px-3.5 bg-white border border-[#DCD4D8] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 bg-white border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
@@ -1072,7 +1072,7 @@ const CareersView: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full min-h-[44px] px-3.5 bg-white border border-[#DCD4D8] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 bg-white border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
@@ -1085,7 +1085,7 @@ const CareersView: React.FC = () => {
                     value={portfolio}
                     onChange={(e) => setPortfolio(e.target.value)}
                     placeholder="https://"
-                    className="w-full min-h-[44px] px-3.5 bg-white border border-[#DCD4D8] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 bg-white border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
@@ -1098,10 +1098,10 @@ const CareersView: React.FC = () => {
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Share your bench experience, craft background, or motivation…"
-                    className="w-full p-3.5 bg-white border border-[#DCD4D8] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
+                    className="w-full p-3.5 bg-white border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury focus:outline-none focus:border-brand"
                   />
                 </div>
-                {error && <p className="text-[12px] text-[#8E243B]">{error}</p>}
+                {error && <p className="text-[12px] text-[var(--brand-accent)]">{error}</p>}
                 <button
                   type="submit"
                   className="w-full min-h-[46px] bg-brand text-white font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase hover:bg-brand-hover transition-colors cursor-pointer"
@@ -1160,7 +1160,10 @@ const VisionMissionView: React.FC = () => {
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 py-16 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* Vision Card */}
-          <div className="bg-brand text-white p-9 md:p-12 flex flex-col justify-between">
+          <div
+            data-brand-surface="primary"
+            className="bg-brand text-white p-9 md:p-12 flex flex-col justify-between border border-white/15"
+          >
             <div>
               <p className="font-sans-luxury text-[10px] tracking-[0.28em] uppercase text-white/65">
                 Our Vision
@@ -1175,7 +1178,7 @@ const VisionMissionView: React.FC = () => {
           </div>
 
           {/* Mission Card */}
-          <div className="bg-[#FAF8F9] border border-[#E5DDE1] text-[#1A1417] p-9 md:p-12 flex flex-col justify-between">
+          <div className="bg-[var(--brand-surface-tint)]/30 border border-[var(--brand-surface-tint)]/80 text-[#1A1417] p-9 md:p-12 flex flex-col justify-between">
             <div>
               <p className="font-sans-luxury text-[10px] tracking-[0.28em] uppercase text-brand">
                 Our Mission
@@ -1191,7 +1194,7 @@ const VisionMissionView: React.FC = () => {
         </div>
 
         {/* Four Craft Pillars */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-6 border-t border-[#ECE7EA]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-6 border-t border-[var(--brand-surface-tint)]/65">
           {pillars.map((p) => (
             <div key={p.index}>
               <span className="font-sans-luxury tabular-nums text-[11px] tracking-[0.24em] text-brand">

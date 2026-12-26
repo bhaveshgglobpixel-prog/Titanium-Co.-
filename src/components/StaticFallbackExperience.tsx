@@ -29,7 +29,10 @@ export const StaticFallbackExperience: React.FC<StaticFallbackExperienceProps> =
   const chapter = STORY_CHAPTERS[activeIndex];
 
   return (
-    <main className="relative min-h-screen w-full bg-brand text-white overflow-hidden flex items-center transition-colors duration-300">
+    <main
+      data-brand-surface="primary"
+      className="relative min-h-screen w-full bg-brand text-white overflow-hidden flex items-center transition-colors duration-300"
+    >
       {/* Centered Transparent French-Manicured Hand Cutout Backdrop */}
       <div
         className="absolute inset-0 pointer-events-none select-none flex items-end justify-center"

@@ -38,6 +38,8 @@ export interface CollectorNote {
   id: string;
   quote: string;
   author: string;
+  initials: string;
+  avatar?: string;
   city: string;
   piece: string;
 }
@@ -124,7 +126,7 @@ export const PROVENANCE_METRICS: ProvenanceMetric[] = [
     target: 100,
     suffix: '%',
     label: 'Reclaimed titanium',
-    detail: 'Every gram is aerospace-certified Grade-5 alloy recovered from precision offcuts.',
+    detail: 'Certified Grade-5 alloy from precision offcuts.',
   },
   {
     id: 'pieces',
@@ -132,21 +134,21 @@ export const PROVENANCE_METRICS: ProvenanceMetric[] = [
     suffix: '',
     formatComma: true,
     label: 'Pieces made last year',
-    detail: 'Turned, set, and mirror-finished by four bench jewellers in our SoHo studio.',
+    detail: 'Hand-finished by four SoHo bench jewellers.',
   },
   {
     id: 'hours',
     target: 14,
     suffix: 'h',
     label: 'Bench hours per ring',
-    detail: 'From initial billet turning to final optical inspection under a 10× loupe.',
+    detail: 'From billet turning to 10× loupe inspection.',
   },
   {
     id: 'lighter',
     target: 45,
     suffix: '%',
     label: 'Lighter than platinum',
-    detail: 'Remarkable tensile resilience that feels almost weightless through decades of wear.',
+    detail: 'High tensile strength, weightless daily wear.',
   },
 ];
 
@@ -177,6 +179,7 @@ export const COLLECTOR_NOTES: CollectorNote[] = [
     quote:
       'It arrived with a photograph of the solitaire still resting on the bench peg before final polish. I have never felt so close to how something I wear was made.',
     author: 'Claire D.',
+    initials: 'CD',
     city: 'New York',
     piece: 'Cathedral Solitaire',
   },
@@ -185,6 +188,7 @@ export const COLLECTOR_NOTES: CollectorNote[] = [
     quote:
       'We sent two rough phone photos and received a millimeter-accurate elevation drawing four days later. The garnet signet sits flush and feels effortless.',
     author: 'Marcus & Elena',
+    initials: 'ME',
     city: 'San Francisco',
     piece: 'Orbis Signet',
   },
@@ -193,6 +197,7 @@ export const COLLECTOR_NOTES: CollectorNote[] = [
     quote:
       'I have worn the Lyra Hoops nearly every single day for ten months. Titanium is so light that I forget they are on, yet the polish still catches light like day one.',
     author: 'Nadia K.',
+    initials: 'NK',
     city: 'Chicago',
     piece: 'Lyra Hoops',
   },

@@ -97,9 +97,9 @@ const DESCENT_KEYFRAMES: Keyframe[] = [
     exposure: 1.14,
     floorOpacity: 0.28,
   },
-  // 0.32 — Step 02 Architecture (LEFT-LOW): Continuing smooth single-turn 360° preview (rear & side gallery)
+  // 0.29 — Step 02 Architecture (LEFT-LOW): Continuing smooth single-turn 360° preview (rear & side gallery)
   {
-    t: 0.32,
+    t: 0.29,
     camPos: [0.14, -0.04, 4.55],
     lookAt: [-0.14, -0.18, 0.0],
     fov: 33,
@@ -111,24 +111,9 @@ const DESCENT_KEYFRAMES: Keyframe[] = [
     exposure: 1.15,
     floorOpacity: 0.16,
   },
-  // 0.47 — Step 03 Macro Diamond Fire (RIGHT-LOWER): Tilting 58-facet crown forward along the same calm turn
+  // 0.33 — Brisk lower-left hand approach: single-scroll transition from Step 02 straight to rising hand
   {
-    t: 0.47,
-    camPos: [-0.12, 0.04, 4.05],
-    lookAt: [0.14, -0.34, 0.04],
-    fov: 32,
-    ringPos: [0.46, -0.46, 0.16],
-    ringRot: [0.56, 4.1, 0.0],
-    ringScale: 0.46,
-    sweepPos: [2.2, 3.4, 3.6],
-    sweepIntensity: 5.5,
-    exposure: 1.16,
-    floorOpacity: 0.06,
-  },
-  // 0.62 — Step 04 Sculpted Interior (LOWER-LEFT POISE): Completes exactly ONE calm 360° round (5.753 ≡ -0.53 mod 2π)
-  // closely above the bottom edge so the rising hand meets it with zero jump
-  {
-    t: 0.62,
+    t: 0.33,
     camPos: [0.0, 0.0, 4.55],
     lookAt: [0.0, 0.0, 0.0],
     fov: 34,
@@ -204,8 +189,8 @@ export function evaluateChoreography(
   // Starts completely off-screen below the bottom edge (y = -2.62) at full opacity before entering,
   // eliminating any ghostly background fade-in behind the ring. Rises smoothly from bottom to top
   // with living finger articulation and gentle wrist poise straight up to meet the small poised ring!
-  const handFade = smoothstep(0.605, 0.635, clampedP);
-  const handRise = smoothstep(0.61, 0.77, clampedP);
+  const handFade = smoothstep(0.30, 0.33, clampedP);
+  const handRise = smoothstep(0.305, 0.37, clampedP);
   const handScale = isMobile ? 0.82 : isTablet ? 0.94 : 1.0;
 
   // Hand visual bbox center is u = 0.4863 -> settledHandX = +0.035 centers the hand dead-middle!
@@ -217,14 +202,14 @@ export function evaluateChoreography(
   // Graceful entrance wrist tilt easing into subtle living wrist poise
   const wristEntranceTilt = (1 - handRise) * 0.085;
   const wristIdleSway =
-    Math.sin(elapsedTime * 0.82) * 0.018 * smoothstep(0.66, 0.84, clampedP);
+    Math.sin(elapsedTime * 0.82) * 0.018 * smoothstep(0.35, 0.48, clampedP);
   const handRotZ = wristEntranceTilt + wristIdleSway;
 
   // Tactile finger presentation flex as the ring glides over the nail and settles
   const fingerFlexWeight =
-    smoothstep(0.75, 0.89, clampedP) * (1 - 0.35 * smoothstep(0.92, 0.99, clampedP));
+    smoothstep(0.37, 0.49, clampedP) * (1 - 0.35 * smoothstep(0.54, 0.68, clampedP));
 
-  out.hand.visible = clampedP >= 0.605;
+  out.hand.visible = clampedP >= 0.30;
   out.hand.opacity = handFade;
   out.hand.position.set(handX, handY, 0.0);
   out.hand.scale = handScale;
@@ -269,16 +254,16 @@ export function evaluateChoreography(
   _hoverWorld.z += 0.025;
 
   // Pixel-exact alpha-masked real hand depth occluder activates cleanly as the ring enters nail glide
-  out.hand.occluderVisible = clampedP >= 0.74 && handFade > 0.5;
+  out.hand.occluderVisible = clampedP >= 0.365 && handFade > 0.5;
 
   // Delicate champagne optical seating halo blooms smoothly as the solitaire clicks home on her finger
-  const haloIn = smoothstep(0.875, 0.915, clampedP);
-  const haloOut = 1 - smoothstep(0.915, 0.97, clampedP);
+  const haloIn = smoothstep(0.47, 0.51, clampedP);
+  const haloOut = 1 - smoothstep(0.51, 0.58, clampedP);
   out.hand.seatHaloVisible = haloIn * haloOut > 0.005;
   out.hand.seatHaloPosition.set(_baseWorld.x, _baseWorld.y, _baseWorld.z + 0.04);
   out.hand.seatHaloOpacity = haloIn * haloOut * 0.62;
-  out.hand.seatHaloScale = lerp(0.55, 1.38, smoothstep(0.875, 0.97, clampedP));
-  out.hand.seatGlow = smoothstep(0.86, 0.93, clampedP);
+  out.hand.seatHaloScale = lerp(0.55, 1.38, smoothstep(0.47, 0.58, clampedP));
+  out.hand.seatGlow = smoothstep(0.46, 0.53, clampedP);
 
   // --- 2. Evaluate Ring & Camera Across the Complete 6-Step Sequence ---
   let camX = 0;
@@ -303,8 +288,8 @@ export function evaluateChoreography(
   let galleryShadowOpacity = 0;
   let skinBounceIntensity = 0;
 
-  if (clampedP <= 0.62) {
-    // Steps 01 -> 04: Continuous Smooth Downward Scroll Journey (100% preserved!)
+  if (clampedP <= 0.33) {
+    // Steps 01 -> 02 descent (Step 02 -> hand approach compressed for crisp single-scroll transition)
     const frames = DESCENT_KEYFRAMES;
     let i0 = 0;
     let i1 = 1;
@@ -347,7 +332,7 @@ export function evaluateChoreography(
     floorOpacity = lerp(k0.floorOpacity, k1.floorOpacity, alpha);
 
     // Responsive framing for Mobile & Tablet during Steps 01-04
-    const preHandBlend = 1 - smoothstep(0.52, 0.62, clampedP);
+    const preHandBlend = 1 - smoothstep(0.28, 0.33, clampedP);
     if (isMobile) {
       ringX = lerp(ringX, ringX * 0.14, preHandBlend);
       ringY += 0.2 * preHandBlend;
@@ -368,26 +353,25 @@ export function evaluateChoreography(
     camZ += (1 - introEase) * 0.78 * heroIdleWeight;
     exposure = lerp(0.42, exposure, 0.45 + 0.55 * introEase);
 
-    const parallaxMask = 1 - smoothstep(0.54, 0.62, clampedP);
-    rotY += pointerX * 0.2 * parallaxMask;
-    rotX += -pointerY * 0.1 * parallaxMask;
-    camX += pointerX * 0.1 * parallaxMask;
-    camY += pointerY * 0.06 * parallaxMask;
+    const parallaxMask = 1 - smoothstep(0.29, 0.33, clampedP);
+    rotY += pointerX * 0.42 * parallaxMask;
+    rotX += -pointerY * 0.24 * parallaxMask;
+    camX += pointerX * 0.16 * parallaxMask;
+    camY += pointerY * 0.1 * parallaxMask;
 
     // Smoothly carry any gentle Hero-rest idle rotation angle into the calm single-turn 360° scroll preview
     // with ZERO snap-back and ZERO rapid "gol gol" spinning!
     const twoPi = Math.PI * 2;
     const modIdle = ((heroIdleSpin % twoPi) + twoPi) % twoPi;
     const signedIdle = modIdle > Math.PI ? modIdle - twoPi : modIdle;
-    const idleCarry = 1 - smoothstep(0.0, 0.6, clampedP);
+    const idleCarry = 1 - smoothstep(0.0, 0.5, clampedP);
 
     _euler.set(rotX, rotY + signedIdle * idleCarry, rotZ);
     out.ringQuat.setFromEuler(_euler);
-  } else if (clampedP <= 0.76) {
-    // Step 05 Bottom-to-Top Hand Entrance (0.62 -> 0.76):
-    // Small ring stays poised calmly in the upper-left while the solid animated hand rises
-    // from below the frame directly up to meet it coaxially at the Ring Finger tip!
-    const rawT = (clampedP - 0.62) / (0.76 - 0.62);
+  } else if (clampedP <= 0.38) {
+    // Bottom-to-Top Hand Entrance (0.33 -> 0.38):
+    // Brisk, seamless hand rise meeting the poised ring coaxially at the Ring Finger tip within one scroll!
+    const rawT = (clampedP - 0.33) / (0.38 - 0.33);
     const t = easeInOutQuart(rawT);
     const kStart = DESCENT_KEYFRAMES[DESCENT_KEYFRAMES.length - 1];
 
@@ -429,14 +413,14 @@ export function evaluateChoreography(
     exposure = 1.14;
     floorOpacity = 0.0;
   } else {
-    // Step 06 COAXIAL GLIDE OVER FRENCH NAIL & ONTO RING FINGER (0.76 -> 0.90)
-    // FOLLOWED BY SMOOTH LUXURY ZOOM-IN ONCE RING SEATS ON THE FINGER (0.90 -> 0.99)!
-    const tSlip = smoothstep(0.76, 0.9, clampedP);
+    // Coaxial glide over French nail & onto ring finger (0.38 -> 0.50)
+    // Followed by smooth luxury zoom-in once ring seats on the finger (0.495 -> 0.62)!
+    const tSlip = smoothstep(0.38, 0.50, clampedP);
     const slideCoord = lerp(-0.14, 1.0, tSlip);
 
     // Gentle luxury zoom-in starts cleanly right as the solitaire lands home on her Ring Finger!
-    const postSeatZoom = easeOutCubic(smoothstep(0.895, 0.99, clampedP));
-    const parallaxWeight = smoothstep(0.86, 0.96, clampedP);
+    const postSeatZoom = easeOutCubic(smoothstep(0.495, 0.62, clampedP));
+    const parallaxWeight = smoothstep(0.46, 0.58, clampedP);
     const baseCamZ = isMobile ? 5.05 : 4.55;
     const zoomedCamZ = isMobile ? 4.05 : 3.46;
 
@@ -472,11 +456,11 @@ export function evaluateChoreography(
     _approachQuat.copy(_fingerRingQuat).multiply(_approachTilt);
 
     // Snugs smoothly to exact millimeter Ring Finger fit right before crossing the nail
-    const sizeSettle = smoothstep(0.76, 0.81, clampedP);
+    const sizeSettle = smoothstep(0.38, 0.43, clampedP);
     ringScale = lerp(fingerFitScale * 1.05, fingerFitScale, sizeSettle);
 
     // Locks 100% straight along her Ring Finger shaft BEFORE touching the glossy nail
-    const rotAlign = smoothstep(0.76, 0.795, clampedP);
+    const rotAlign = smoothstep(0.38, 0.415, clampedP);
     out.ringQuat.copy(_approachQuat).slerp(_fingerRingQuat, rotAlign);
 
     // Whisper-subtle real skin contact grounding starts smoothly after clearing the narrow nail tip
@@ -503,7 +487,7 @@ export function evaluateChoreography(
   }
 
   // Match studio key light smoothly to the uploaded hand's bright clean overhead-frontal lighting
-  const handLightBlend = smoothstep(0.62, 0.8, clampedP);
+  const handLightBlend = smoothstep(0.32, 0.43, clampedP);
   out.keyLightPos.set(
     lerp(3.2, 0.4, handLightBlend),
     lerp(4.8, 4.4, handLightBlend),

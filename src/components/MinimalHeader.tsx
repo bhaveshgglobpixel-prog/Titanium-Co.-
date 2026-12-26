@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { STORY_CHAPTERS } from '../data/chapters';
 import { useStore } from '../context/StoreContext';
 import { COLLECTION_PIECES } from '../data/collection';
+import { PRODUCT_MODEL_IMAGES } from '../data/productModelImages';
 
 interface MinimalHeaderProps {
   menuOpen: boolean;
@@ -18,13 +19,12 @@ interface MinimalHeaderProps {
   surfaceTheme?: 'dark' | 'light';
 }
 
-const OFFICIAL_LOGO_SRC = '/assets/aistudio/Titanium___Co.___original_brand_mark_21dbdf04.svg';
+const OFFICIAL_LOGO_SRC = '/assets/aistudio/Titanium_logo_0e50f1ed.png';
 
 const PRIMARY_NAV_ITEMS = [
   { id: 'collection', label: 'Collection' },
   { id: 'shop-all', label: 'Shop All' },
   { id: 'atelier-bench', label: 'The Bench' },
-  { id: 'bespoke', label: 'Bespoke' },
   { id: 'blog', label: 'Blog' },
   { id: 'care', label: 'Care' },
 ] as const;
@@ -46,18 +46,21 @@ const POPULAR_COLLECTIONS = [
     subtitle: 'Orbis Signet · Garnet & Grade-5 Ti',
     query: '?collection=Signature+Collection',
     image: COLLECTION_PIECES[0].image,
+    modelImage: PRODUCT_MODEL_IMAGES[COLLECTION_PIECES[0].id],
   },
   {
     title: 'Fine Stones',
     subtitle: 'Aster Stone · Ceylon Sapphire',
     query: '?collection=Fine+Stones',
     image: COLLECTION_PIECES[7].image,
+    modelImage: PRODUCT_MODEL_IMAGES[COLLECTION_PIECES[7].id],
   },
   {
     title: 'Sculpted Metal',
     subtitle: 'Vera Cuff & Rhea Wave',
     query: '?collection=Sculpted+Metal',
     image: COLLECTION_PIECES[6].image,
+    modelImage: PRODUCT_MODEL_IMAGES[COLLECTION_PIECES[6].id],
   },
 ];
 
@@ -79,6 +82,8 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
     navigate,
     totalCartCount,
     setCartOpen,
+    wishlistIds,
+    setWishlistOpen,
     user,
     setAccountOpen,
   } = useStore();
@@ -87,7 +92,8 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
   const [mobileShopExpanded, setMobileShopExpanded] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
-  const isWhiteBar = surfaceTheme === 'dark' && !menuOpen && !megaOpen;
+  const isWhiteBar = true;
+  void surfaceTheme;
 
   const openMegaMenu = () => {
     if (closeTimerRef.current) {
@@ -166,16 +172,95 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 h-16 md:h-[74px] transition-colors duration-300 ${
-          menuOpen
-            ? 'bg-brand-dark border-b border-white/12 text-white'
-            : isWhiteBar
-              ? 'bg-white border-b border-[#EAE4E7] text-brand'
-              : 'bg-brand border-b border-white/12 text-white'
-        }`}
+        className="fixed top-0 left-0 right-0 z-40 h-16 md:h-[74px] transition-colors duration-300 bg-white border-b border-[var(--brand-surface-tint)]/70 text-brand"
       >
-        <div className="w-full h-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 flex items-center justify-between gap-6">
-          {/* Zone 1: Brand Wordmark */}
+        <div className="w-full h-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 lg:gap-5">
+          {/* Zone 1 (Left): All Primary Navigation Items (Desktop) / Menu Trigger (Mobile & Tablet) */}
+          <div className="flex items-center justify-self-start min-w-0">
+            <button
+              type="button"
+              onClick={onToggleMenu}
+              aria-expanded={menuOpen}
+              aria-controls="editorial-chapter-menu"
+              className={`lg:hidden group inline-flex items-center gap-2.5 min-h-[44px] pr-1 text-[11px] font-sans-luxury font-medium tracking-[0.22em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 whitespace-nowrap shrink-0 cursor-pointer ${
+                isWhiteBar
+                  ? 'text-brand hover:text-[#1A1417] focus-visible:ring-brand'
+                  : 'text-white/95 hover:text-white focus-visible:ring-white/75'
+              }`}
+            >
+              <span className="flex flex-col items-start justify-center gap-[5px] w-5" aria-hidden="true">
+                <span
+                  className={`block h-px transition-all duration-300 ${
+                    isWhiteBar ? 'bg-brand' : 'bg-white'
+                  } ${menuOpen ? 'w-5 translate-y-[3px] rotate-45' : 'w-5'}`}
+                />
+                <span
+                  className={`block h-px transition-all duration-300 ${
+                    isWhiteBar ? 'bg-brand' : 'bg-white'
+                  } ${menuOpen ? 'w-5 -translate-y-[3px] -rotate-45' : 'w-3.5 group-hover:w-5'}`}
+                />
+              </span>
+              <span className="hidden sm:inline">{menuOpen ? 'CLOSE' : 'MENU'}</span>
+            </button>
+
+            <nav
+              aria-label="Primary navigation"
+              className="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-6"
+            >
+              {PRIMARY_NAV_ITEMS.map((item) => {
+                const isActive = isNavItemActive(item.id);
+                const isShopAll = item.id === 'shop-all';
+                return (
+                  <div
+                    key={item.id}
+                    onMouseEnter={isShopAll ? openMegaMenu : undefined}
+                    onMouseLeave={isShopAll ? scheduleCloseMegaMenu : undefined}
+                    className="relative flex items-center"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      aria-expanded={isShopAll ? megaOpen : undefined}
+                      aria-haspopup={isShopAll ? 'true' : undefined}
+                      className={`group relative py-2 inline-flex items-center gap-1 font-sans-luxury text-[10px] xl:text-[10.5px] 2xl:text-[11px] font-normal tracking-[0.12em] xl:tracking-[0.16em] 2xl:tracking-[0.2em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
+                        isWhiteBar
+                          ? isActive || (isShopAll && megaOpen)
+                            ? 'text-brand font-medium focus-visible:ring-brand'
+                            : 'text-[var(--brand-accent)]/78 hover:text-brand focus-visible:ring-brand'
+                          : isActive || (isShopAll && megaOpen)
+                            ? 'text-white font-medium focus-visible:ring-white/75'
+                            : 'text-white/74 hover:text-white focus-visible:ring-white/75'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isShopAll && (
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          aria-hidden="true"
+                          className={`transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`}
+                        >
+                          <path d="M2.5 4.5L6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 right-0 bottom-0.5 h-px origin-left transition-transform duration-300 ease-out ${
+                          isWhiteBar ? 'bg-brand' : 'bg-white'
+                        } ${isActive || (isShopAll && megaOpen) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Zone 2 (Center): Original Titanium PNG Logo — unmodified design, proportions, and colors */}
           <a
             href="/"
             onClick={(e) => {
@@ -189,97 +274,61 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
               }
             }}
             aria-label="Titanium & Co. — Home"
-            className={`inline-flex items-center shrink-0 py-1 focus-visible:outline-none focus-visible:ring-1 ${
+            className={`justify-self-center inline-flex items-center justify-center shrink-0 py-1 focus-visible:outline-none focus-visible:ring-1 ${
               isWhiteBar ? 'focus-visible:ring-brand' : 'focus-visible:ring-white/75'
             }`}
           >
-            {isWhiteBar ? (
-              <span
-                role="img"
-                aria-label="Titanium & Co."
-                className="block h-[21px] md:h-[24px] aspect-[185/29] bg-brand select-none transition-colors duration-300"
-                style={{
-                  WebkitMaskImage: `url(${OFFICIAL_LOGO_SRC})`,
-                  maskImage: `url(${OFFICIAL_LOGO_SRC})`,
-                  WebkitMaskSize: 'contain',
-                  maskSize: 'contain',
-                  WebkitMaskRepeat: 'no-repeat',
-                  maskRepeat: 'no-repeat',
-                  WebkitMaskPosition: 'left center',
-                  maskPosition: 'left center',
-                }}
-              />
-            ) : (
-              <img
-                src={OFFICIAL_LOGO_SRC}
-                alt="Titanium & Co."
-                width={185}
-                height={29}
-                referrerPolicy="no-referrer"
-                className="h-[21px] md:h-[24px] w-auto object-contain select-none"
-              />
-            )}
+            <img
+              src={OFFICIAL_LOGO_SRC}
+              alt="Titanium & Co."
+              width={3432}
+              height={627}
+              referrerPolicy="no-referrer"
+              className="brand-logo-foil h-[22px] sm:h-[27px] md:h-[30px] lg:h-[27px] xl:h-[35px] 2xl:h-[38px] w-auto object-contain select-none transition-[filter] duration-300"
+            />
           </a>
 
-          {/* Zone 2: Primary Desktop Navigation */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-6 xl:gap-8"
-          >
-            {PRIMARY_NAV_ITEMS.map((item) => {
-              const isActive = isNavItemActive(item.id);
-              const isShopAll = item.id === 'shop-all';
-              return (
-                <div
-                  key={item.id}
-                  onMouseEnter={isShopAll ? openMegaMenu : undefined}
-                  onMouseLeave={isShopAll ? scheduleCloseMegaMenu : undefined}
-                  className="relative flex items-center"
+          {/* Zone 3 (Right): Wishlist Heart Icon + E-Commerce Cart Icon + Log in Button */}
+          <div className="flex items-center justify-self-end gap-1.5 sm:gap-2.5 md:gap-3.5 shrink-0">
+            {/* Heart-Shaped Wishlist Icon Button (Desktop & Mobile) */}
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMenu();
+                setMegaOpen(false);
+                setWishlistOpen(true);
+              }}
+              aria-label={`Open wishlist, ${wishlistIds.length} saved items`}
+              className={`relative inline-flex items-center justify-center min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
+                isWhiteBar
+                  ? 'text-brand hover:text-[#1A1417] focus-visible:ring-brand'
+                  : 'text-white/90 hover:text-white focus-visible:ring-white/75'
+              }`}
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill={wishlistIds.length > 0 ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.45"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20.5s-7.5-4.7-9.5-9.2C1.2 8.2 3.2 5 6.5 5c1.9 0 3.5 1 4.5 2.4C12 6 13.6 5 15.5 5c3.3 0 5.3 3.2 4 6.3-2 4.5-7.5 9.2-7.5 9.2z" />
+              </svg>
+              {wishlistIds.length > 0 && (
+                <span
+                  data-count-badge="true"
+                  className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full font-sans-luxury tabular-nums text-[9px] font-medium leading-none bg-[var(--brand-accent)] text-[#FFFFFF]"
+                  style={{ color: '#FFFFFF' }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    aria-expanded={isShopAll ? megaOpen : undefined}
-                    aria-haspopup={isShopAll ? 'true' : undefined}
-                    className={`group relative py-2 inline-flex items-center gap-1.5 font-sans-luxury text-[11px] font-normal tracking-[0.22em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
-                      isWhiteBar
-                        ? isActive || (isShopAll && megaOpen)
-                          ? 'text-brand font-medium focus-visible:ring-brand'
-                          : 'text-[#5A464F] hover:text-brand focus-visible:ring-brand'
-                        : isActive || (isShopAll && megaOpen)
-                          ? 'text-white font-medium focus-visible:ring-white/75'
-                          : 'text-white/74 hover:text-white focus-visible:ring-white/75'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {isShopAll && (
-                      <svg
-                        width="10"
-                        height="10"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        aria-hidden="true"
-                        className={`transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`}
-                      >
-                        <path d="M2.5 4.5L6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute left-0 right-0 bottom-0.5 h-px origin-left transition-transform duration-300 ease-out ${
-                        isWhiteBar ? 'bg-brand' : 'bg-white'
-                      } ${isActive || (isShopAll && megaOpen) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </nav>
+                  {wishlistIds.length}
+                </span>
+              )}
+            </button>
 
-          {/* Zone 3: E-Commerce Cart Icon + Proper Log in Button + Mobile Menu Trigger */}
-          <div className="flex items-center gap-3 md:gap-4 shrink-0">
             {/* Crisp Outline Shopping Cart Icon Button (Desktop & Mobile) */}
             <button
               type="button"
@@ -289,7 +338,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
                 setCartOpen(true);
               }}
               aria-label={`Open shopping cart, ${totalCartCount} items`}
-              className={`relative inline-flex items-center justify-center min-w-[42px] min-h-[42px] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
+              className={`relative inline-flex items-center justify-center min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
                 isWhiteBar
                   ? 'text-brand hover:text-[#1A1417] focus-visible:ring-brand'
                   : 'text-white/90 hover:text-white focus-visible:ring-white/75'
@@ -313,9 +362,9 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
               </svg>
               {totalCartCount > 0 && (
                 <span
-                  className={`absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full font-sans-luxury tabular-nums text-[9px] font-medium leading-none ${
-                    isWhiteBar ? 'bg-brand text-white' : 'bg-white text-brand'
-                  }`}
+                  data-count-badge="true"
+                  className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full font-sans-luxury tabular-nums text-[9px] font-medium leading-none bg-[var(--brand-accent)] text-[#FFFFFF]"
+                  style={{ color: '#FFFFFF' }}
                 >
                   {totalCartCount}
                 </span>
@@ -333,7 +382,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
               className={`hidden lg:inline-flex group items-center gap-2.5 min-h-[40px] px-5 py-2 font-sans-luxury text-[11px] font-medium tracking-[0.22em] uppercase transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                 isWhiteBar
                   ? 'bg-brand text-white hover:bg-brand-hover focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-white'
-                  : 'bg-white text-brand hover:bg-[#F3ECEF] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand'
+                  : 'bg-white text-brand hover:bg-[var(--brand-surface-tint)] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand'
               }`}
             >
               <svg
@@ -361,7 +410,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
                 setAccountOpen(true);
               }}
               aria-label={user ? `Account (${user.name})` : 'Log in'}
-              className={`lg:hidden inline-flex items-center justify-center min-w-[40px] min-h-[40px] transition-colors cursor-pointer ${
+              className={`lg:hidden inline-flex items-center justify-center min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] transition-colors cursor-pointer ${
                 isWhiteBar ? 'text-brand' : 'text-white/95'
               }`}
             >
@@ -380,33 +429,6 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
                 <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
               </svg>
             </button>
-
-            {/* Mobile & Tablet Drawer Trigger */}
-            <button
-              type="button"
-              onClick={onToggleMenu}
-              aria-expanded={menuOpen}
-              aria-controls="editorial-chapter-menu"
-              className={`lg:hidden group inline-flex items-center gap-3 min-h-[44px] pl-1 text-[11px] font-sans-luxury font-medium tracking-[0.26em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 whitespace-nowrap shrink-0 cursor-pointer ${
-                isWhiteBar
-                  ? 'text-brand hover:text-[#1A1417] focus-visible:ring-brand'
-                  : 'text-white/95 hover:text-white focus-visible:ring-white/75'
-              }`}
-            >
-              <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
-              <span className="flex flex-col items-end justify-center gap-[5px] w-5" aria-hidden="true">
-                <span
-                  className={`block h-px transition-all duration-300 ${
-                    isWhiteBar ? 'bg-brand' : 'bg-white'
-                  } ${menuOpen ? 'w-5 translate-y-[3px] rotate-45' : 'w-5'}`}
-                />
-                <span
-                  className={`block h-px transition-all duration-300 ${
-                    isWhiteBar ? 'bg-brand' : 'bg-white'
-                  } ${menuOpen ? 'w-5 -translate-y-[3px] -rotate-45' : 'w-3.5 group-hover:w-5'}`}
-                />
-              </span>
-            </button>
           </div>
         </div>
       </header>
@@ -416,7 +438,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
         onMouseEnter={openMegaMenu}
         onMouseLeave={scheduleCloseMegaMenu}
         aria-hidden={!megaOpen}
-        className={`hidden lg:block fixed top-[74px] left-0 right-0 z-[39] bg-white text-[#1A1417] border-b border-[#E5DDE1] shadow-[0_24px_60px_rgba(26,14,20,0.14)] transition-all duration-300 ease-out ${
+        className={`hidden lg:block fixed top-[74px] left-0 right-0 z-[39] bg-white text-[#1A1417] border-b border-[var(--brand-surface-tint)]/75 shadow-[0_24px_60px_rgba(var(--brand-primary-rgb),0.14)] transition-all duration-300 ease-out ${
           megaOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -424,7 +446,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
       >
         <div className="w-full max-w-[1440px] mx-auto px-12 lg:px-16 py-10 grid grid-cols-12 gap-10">
           {/* Left Side — Categories */}
-          <div className="col-span-4 border-r border-[#EFECEF] pr-8">
+          <div className="col-span-4 border-r border-[var(--brand-surface-tint)]/65 pr-8">
             <p className="font-sans-luxury text-[10px] font-medium tracking-[0.26em] uppercase text-[#8A8185] mb-5">
               Shop by Category
             </p>
@@ -471,13 +493,21 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
                   onClick={() => handleMegaLink(col.query)}
                   className="group text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand"
                 >
-                  <div className="w-full aspect-[4/3] bg-[#F7F5F6] border border-[#EBE6E8] overflow-hidden flex items-center justify-center p-6 transition-colors duration-300 group-hover:bg-[#F2EDF0] group-hover:border-[#D9D0D4]">
+                  <div className="relative w-full aspect-[4/3] bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 overflow-hidden flex items-center justify-center p-6 transition-colors duration-300 group-hover:bg-[var(--brand-surface-tint)]/28 group-hover:border-[var(--brand-surface-tint)]">
                     <img
                       src={col.image}
                       alt={col.title}
                       referrerPolicy="no-referrer"
-                      className="w-[76%] h-[76%] object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-108"
+                      className="relative z-10 w-[76%] h-[76%] object-contain mix-blend-multiply transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 group-hover:opacity-0"
                     />
+                    {col.modelImage && (
+                      <img
+                        src={col.modelImage}
+                        alt={`Model wearing ${col.title}`}
+                        referrerPolicy="no-referrer"
+                        className="pointer-events-none absolute inset-0 z-10 w-full h-full object-cover object-center opacity-0 scale-[1.04] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:scale-100"
+                      />
+                    )}
                   </div>
                   <p className="font-editorial text-[20px] text-[#1A1417] group-hover:text-brand transition-colors mt-3">
                     {col.title}
@@ -495,6 +525,7 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
       {/* Mobile & Tablet Full-Screen Navigation & Chapter Overlay */}
       <div
         id="editorial-chapter-menu"
+        data-brand-surface="primary"
         role="dialog"
         aria-modal="true"
         aria-label="Site Navigation and Story Chapters"
@@ -579,17 +610,27 @@ export const MinimalHeader: React.FC<MinimalHeaderProps> = ({
               })}
             </nav>
 
-            {/* Mobile Primary Account & Cart Actions */}
-            <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Mobile Primary Account, Wishlist & Cart Actions */}
+            <div className="pt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => {
                   onCloseMenu();
                   setAccountOpen(true);
                 }}
-                className="w-full min-h-[48px] px-6 py-3 bg-white text-brand font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase hover:bg-[#F3ECEF] transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-6 py-3 bg-white text-brand font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase hover:bg-[var(--brand-surface-tint)] transition-colors cursor-pointer"
               >
                 {user ? `Account · ${firstName}` : 'Log in / Register'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMenu();
+                  setWishlistOpen(true);
+                }}
+                className="w-full min-h-[48px] px-6 py-3 border border-white/30 text-white font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase hover:border-white transition-colors cursor-pointer"
+              >
+                Wishlist ({wishlistIds.length})
               </button>
               <button
                 type="button"

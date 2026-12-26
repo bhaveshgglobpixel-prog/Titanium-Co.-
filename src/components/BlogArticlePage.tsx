@@ -24,7 +24,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
     <main className="w-full bg-white text-[#1A1417] pt-24 md:pt-28 pb-24">
       <div className="w-full max-w-[1380px] mx-auto px-6 md:px-12">
         {/* Back to Blog + Breadcrumb */}
-        <div className="flex items-center justify-between gap-4 pb-7 border-b border-[#EFECEF]">
+        <div className="flex items-center justify-between gap-4 pb-7 border-b border-[var(--brand-surface-tint)]/65">
           <button
             type="button"
             onClick={() => navigate('/blog')}
@@ -45,9 +45,9 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
           {suggestedArticles.length > 0 && (
             <aside
               aria-label="Suggested Journal Articles"
-              className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28 lg:pr-6 lg:border-r lg:border-[#EFECEF] order-2 lg:order-1"
+              className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28 lg:pr-6 lg:border-r lg:border-[var(--brand-surface-tint)]/65 order-2 lg:order-1"
             >
-              <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[#ECE7EA]">
+              <div className="flex items-baseline justify-between gap-3 pb-4 border-b border-[var(--brand-surface-tint)]/65">
                 <h2 className="font-editorial text-[24px] leading-none text-[#1A1417]">
                   Suggested Stories
                 </h2>
@@ -60,7 +60,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                 </button>
               </div>
 
-              <div className="divide-y divide-[#EFECEF]">
+              <div className="divide-y divide-[var(--brand-surface-tint)]/65">
                 {suggestedArticles.map((rel) => (
                   <button
                     key={rel.slug}
@@ -68,7 +68,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                     onClick={() => navigate(`/blog/${rel.slug}`)}
                     className="group w-full py-5 first:pt-5 last:pb-2 text-left cursor-pointer block"
                   >
-                    <div className="w-full aspect-[16/10] bg-[#F4F1F2] overflow-hidden">
+                    <div className="w-full aspect-[16/10] bg-[var(--brand-surface-tint)]/18 overflow-hidden">
                       <img
                         src={rel.coverImage}
                         alt={rel.coverAlt}
@@ -113,7 +113,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
             </header>
 
             {/* Full-Width Editorial Cover Image */}
-            <figure className="w-full aspect-[16/9] max-h-[540px] bg-[#F4F1F2] overflow-hidden mb-12">
+            <figure className="w-full aspect-[16/9] max-h-[540px] bg-[var(--brand-surface-tint)]/18 overflow-hidden mb-12">
               <img
                 src={article.coverImage}
                 alt={article.coverAlt}
@@ -142,7 +142,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
 
                   {/* Subtle Hairline Top/Bottom Editorial Pull Quote */}
                   {section.pullQuote && (
-                    <blockquote className="my-8 py-7 border-t border-b border-[#E5DDE1] text-center">
+                    <blockquote className="my-8 py-7 border-t border-b border-[var(--brand-surface-tint)]/80 text-center">
                       <p className="font-editorial italic text-[26px] md:text-[30px] leading-[1.35] text-brand">
                         “{section.pullQuote}”
                       </p>
@@ -151,10 +151,10 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
 
                   {/* Metallurgy Specification Table */}
                   {section.comparisonTable && (
-                    <div className="my-8 overflow-x-auto border border-[#ECE7EA]">
+                    <div className="my-8 overflow-x-auto border border-[var(--brand-surface-tint)]/65">
                       <table className="w-full text-left border-collapse font-sans-luxury text-[13px]">
                         <thead>
-                          <tr className="bg-[#FAF8F9] border-b border-[#ECE7EA]">
+                          <tr className="bg-[var(--brand-surface-tint)]/25 border-b border-[var(--brand-surface-tint)]/70">
                             {section.comparisonTable.headers.map((header) => (
                               <th
                                 key={header}
@@ -165,7 +165,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EFECEF]">
+                        <tbody className="divide-y divide-[var(--brand-surface-tint)]/65">
                           {section.comparisonTable.rows.map((row, rIdx) => (
                             <tr key={rIdx}>
                               {row.map((cell, cIdx) => (
@@ -190,7 +190,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
                   {/* Inline Studio Photograph */}
                   {section.inlineImage && (
                     <figure className="my-9">
-                      <div className="w-full aspect-[16/10] bg-[#F4F1F2] overflow-hidden">
+                      <div className="w-full aspect-[16/10] bg-[var(--brand-surface-tint)]/18 overflow-hidden">
                         <img
                           src={section.inlineImage.src}
                           alt={section.inlineImage.alt}
@@ -207,7 +207,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({ slug }) => {
               ))}
 
               {/* Quiet Collection Bridge */}
-              <div className="mt-14 pt-8 border-t border-[#ECE7EA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="mt-14 pt-8 border-t border-[var(--brand-surface-tint)]/65 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p className="font-editorial text-[24px] text-[#1A1417]">
                   Experience Grade-5 titanium in our complete collection.
                 </p>

@@ -7,6 +7,7 @@ import { TitaniumFinishId } from './data/titaniumFinishes';
 import {
   BrandThemeId,
   applyBrandThemeToDocument,
+  getBrandTheme,
   readStoredBrandTheme,
 } from './data/themes';
 import { ScrollExperienceState } from './types/experience';
@@ -21,6 +22,7 @@ import { HeroThemeSelector } from './components/HeroThemeSelector';
 import { CollectionHorizontalGallery } from './components/CollectionHorizontalGallery';
 import { TitaniumProcessSection } from './components/TitaniumProcessSection';
 import { AllProductsSection } from './components/AllProductsSection';
+import { TitaniumShowcaseSection } from './components/TitaniumShowcaseSection';
 import { BespokeCommissionSection } from './components/BespokeCommissionSection';
 import { CareAndStoriesSection } from './components/CareAndStoriesSection';
 import { AtelierFooterSection } from './components/AtelierFooterSection';
@@ -30,6 +32,7 @@ import {
 } from './components/AtelierInquiryDrawer';
 import { StaticFallbackExperience } from './components/StaticFallbackExperience';
 import { CartDrawer } from './components/CartDrawer';
+import { WishlistDrawer } from './components/WishlistDrawer';
 import { AccountDrawer } from './components/AccountDrawer';
 import { ShopAllPage } from './components/ShopAllPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
@@ -37,6 +40,7 @@ import { BlogPage } from './components/BlogPage';
 import { BlogArticlePage } from './components/BlogArticlePage';
 import { FooterInfoPage } from './components/FooterInfoPages';
 import { AtelierConciergeChat } from './components/AtelierConciergeChat';
+import { TitaniumSketchLoader } from './components/TitaniumSketchLoader';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,6 +67,7 @@ export default function App() {
   const pendingSectionRef = useRef<string | null>(null);
 
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [showIntroLoader, setShowIntroLoader] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -184,10 +189,10 @@ export default function App() {
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.13,
       smoothWheel: true,
-      wheelMultiplier: 0.88,
-      touchMultiplier: 1.15,
+      wheelMultiplier: 1.38,
+      touchMultiplier: 1.35,
     });
     lenisRef.current = lenis;
 
@@ -409,6 +414,10 @@ export default function App() {
     setWebglUnavailable(true);
   }, []);
 
+  const handleLoaderComplete = useCallback(() => {
+    setShowIntroLoader(false);
+  }, []);
+
   const activeChapterId = useMemo(
     () => getActiveChapterId(uiState.progress),
     [uiState.progress]
@@ -418,9 +427,13 @@ export default function App() {
     <div
       id="top"
       className={`relative w-full min-h-screen transition-colors duration-300 ${
-        isHomePage ? 'bg-brand text-white' : 'bg-white text-[#1A1417]'
+        isHomePage ? 'bg-brand text-white' : 'bg-[var(--page-bg)] text-[#1A1417]'
       }`}
     >
+      {showIntroLoader && (
+        <TitaniumSketchLoader onComplete={handleLoaderComplete} />
+      )}
+
       <MinimalHeader
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
@@ -509,17 +522,18 @@ export default function App() {
             ref={trackRef}
             data-header-theme="dark"
             aria-label="The Art of Emergence"
-            className="relative w-full h-[780vh]"
+            className="relative w-full h-[350vh]"
           >
             <div
-              className="fixed inset-0 z-10 w-full h-full overflow-hidden bg-brand transition-colors duration-300"
+              data-surface-tone={getBrandTheme(brandTheme).tone}
+              className="fixed inset-0 z-10 w-full h-full overflow-hidden bg-brand text-[var(--brand-hero-ink)] transition-colors duration-300"
               style={{
                 visibility: galleryCoverRatio >= 0.995 ? 'hidden' : 'visible',
               }}
             >
-              {/* Single Continuous Unified Primary Studio Atmosphere (unchanged on ring colour selection) */}
+              {/* Single Continuous Unified Primary Studio Atmosphere (follows active brand theme) */}
               <div
-                className="absolute inset-0 pointer-events-none"
+                className="absolute inset-0 pointer-events-none transition-colors duration-300"
                 style={{
                   background:
                     'radial-gradient(ellipse 76% 70% at 50% 50%, var(--brand-primary-light) 0%, var(--brand-primary) 52%, var(--brand-primary-dark) 100%)',
@@ -538,7 +552,7 @@ export default function App() {
                 className="pointer-events-none absolute inset-x-0 bottom-0 z-[16] h-[30vh]"
                 style={{
                   background:
-                    'linear-gradient(to top, var(--brand-primary-deep) 0%, rgba(var(--brand-primary-dark-rgb), 0.86) 24%, rgba(var(--brand-primary-rgb), 0.36) 56%, rgba(var(--brand-primary-rgb), 0) 100%)',
+                    'linear-gradient(to top, var(--brand-primary-deep) 0%, rgba(var(--brand-primary-rgb), 0.86) 24%, rgba(var(--brand-primary-rgb), 0.36) 56%, rgba(var(--brand-primary-rgb), 0) 100%)',
                 }}
                 aria-hidden="true"
               />
@@ -551,7 +565,7 @@ export default function App() {
                 onReplay={handleReplay}
               />
 
-              {/* Compact 3-Colour Theme Switcher inside Hero Section (z-30) */}
+              {/* Compact Editorial Theme Switcher inside Hero Section (z-30) */}
               <HeroThemeSelector
                 activeTheme={brandTheme}
                 onSelectTheme={handleSelectBrandTheme}
@@ -595,6 +609,9 @@ export default function App() {
           {/* Act IV: All 8 Editions — Flagship Catalog Grid with Cart Hover Interaction */}
           <AllProductsSection onOpenInquiry={handleOpenInquiry} />
 
+          {/* Genuine Titanium Jewellery Editorial Triptych — 4 Studio Pieces Framing Center Model Portrait */}
+          <TitaniumShowcaseSection brandTheme={brandTheme} />
+
           {/* Act V: Animated Titanium Provenance Counters */}
           <BespokeCommissionSection />
 
@@ -612,6 +629,7 @@ export default function App() {
 
       {/* Global E-Commerce Drawers & Floating Atelier Concierge */}
       <CartDrawer />
+      <WishlistDrawer />
       <AccountDrawer />
       <AtelierInquiryDrawer
         open={inquiryState.open}
@@ -625,6 +643,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
+          data-surface-tone="dark"
           className="fixed bottom-5 left-5 md:bottom-7 md:left-7 z-[45] max-w-[340px] bg-[#1A1417] text-white border border-white/15 px-4 py-3 shadow-xl flex items-center justify-between gap-4"
         >
           <span className="font-sans-luxury font-light text-[12px] leading-snug">

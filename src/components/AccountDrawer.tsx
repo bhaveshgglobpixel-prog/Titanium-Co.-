@@ -65,16 +65,16 @@ export const AccountDrawer: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label={user ? 'Client Account' : 'Sign In or Register'}
-      className="fixed inset-0 z-50 flex justify-end bg-[#1F0C15]/55"
+      className="fixed inset-0 z-50 flex justify-end bg-brand/55"
       onClick={() => setAccountOpen(false)}
     >
       <div
-        className="relative w-full max-w-[468px] h-full bg-white text-[#1A1417] border-l border-[#EAE4E7] flex flex-col justify-between overflow-y-auto px-7 md:px-9 py-8 shadow-2xl"
+        className="relative w-full max-w-[468px] h-full bg-white text-[#1A1417] border-l border-[var(--brand-surface-tint)]/70 flex flex-col justify-between overflow-y-auto px-7 md:px-9 py-8 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
           {/* Top Bar */}
-          <div className="flex items-center justify-between pb-5 border-b border-[#EFECEF]">
+          <div className="flex items-center justify-between pb-5 border-b border-[var(--brand-surface-tint)]/65">
             <span className="font-sans-luxury text-[11px] font-medium tracking-[0.26em] uppercase text-brand">
               {user ? 'Client Account' : 'Titanium & Co. Account'}
             </span>
@@ -104,7 +104,7 @@ export const AccountDrawer: React.FC = () => {
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="grid grid-cols-2 border-b border-[#EAE4E7] mt-7"
+                className="grid grid-cols-2 border-b border-[var(--brand-surface-tint)]/70 mt-7"
               >
                 <button
                   type="button"
@@ -144,7 +144,7 @@ export const AccountDrawer: React.FC = () => {
                 {errorMsg && (
                   <p
                     role="alert"
-                    className="text-[12px] font-sans-luxury text-[#8B1E2E] bg-[#FDF4F6] border border-[#ECCFD5] px-3.5 py-2.5 leading-relaxed"
+                    className="text-[12px] font-sans-luxury text-[var(--brand-accent)] bg-[var(--brand-surface-tint)]/25 border border-[var(--brand-accent)]/40 px-3.5 py-2.5 leading-relaxed"
                   >
                     {errorMsg}
                   </p>
@@ -166,7 +166,7 @@ export const AccountDrawer: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your full name"
-                      className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                      className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                     />
                   </div>
                 )}
@@ -186,7 +186,7 @@ export const AccountDrawer: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -215,7 +215,7 @@ export const AccountDrawer: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={authTab === 'register' ? 'Minimum 6 characters' : 'Enter password'}
-                    className="w-full min-h-[44px] px-3.5 border border-[#DDD6DA] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
+                    className="w-full min-h-[44px] px-3.5 border border-[var(--brand-surface-tint)] text-[13px] font-sans-luxury text-[#1A1417] focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -227,14 +227,14 @@ export const AccountDrawer: React.FC = () => {
                 </button>
               </form>
 
-              <p className="mt-6 pt-5 border-t border-[#EFECEF] font-sans-luxury font-light text-[11px] leading-relaxed text-[#8A8185]">
+              <p className="mt-6 pt-5 border-t border-[var(--brand-surface-tint)]/65 font-sans-luxury font-light text-[11px] leading-relaxed text-[#8A8185]">
                 Your profile, wishlist, and order history persist securely in this browser. Connect an external authentication provider when launching multi-device client accounts.
               </p>
             </div>
           ) : (
             /* Signed-In Client Dashboard */
             <div className="pt-7">
-              <div className="flex items-start justify-between gap-4 pb-6 border-b border-[#EFECEF]">
+              <div className="flex items-start justify-between gap-4 pb-6 border-b border-[var(--brand-surface-tint)]/65">
                 <div>
                   <p className="font-sans-luxury text-[10px] tracking-[0.22em] uppercase text-[#8A8185]">
                     Member since {user.memberSince}
@@ -252,14 +252,14 @@ export const AccountDrawer: React.FC = () => {
                     setAccountOpen(false);
                     setCartOpen(true);
                   }}
-                  className="min-h-[38px] px-3.5 border border-[#DDD6DA] text-[10px] font-sans-luxury tracking-[0.2em] uppercase text-[#1A1417] hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[38px] px-3.5 border border-[var(--brand-surface-tint)] text-[10px] font-sans-luxury tracking-[0.2em] uppercase text-[#1A1417] hover:border-brand transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Cart ({totalCartCount})
                 </button>
               </div>
 
               {/* Account Tabs */}
-              <div className="grid grid-cols-2 border-b border-[#EAE4E7] mt-5">
+              <div className="grid grid-cols-2 border-b border-[var(--brand-surface-tint)]/70 mt-5">
                 <button
                   type="button"
                   onClick={() => setDashboardTab('orders')}
@@ -305,7 +305,7 @@ export const AccountDrawer: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#EFECEF] mt-2">
+                  <ul className="divide-y divide-[var(--brand-surface-tint)]/65 mt-2">
                     {orders.map((order) => (
                       <li key={order.orderId} className="py-5 space-y-2.5">
                         <div className="flex items-baseline justify-between gap-2">
@@ -353,7 +353,7 @@ export const AccountDrawer: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <ul className="divide-y divide-[#EFECEF] mt-2">
+                <ul className="divide-y divide-[var(--brand-surface-tint)]/65 mt-2">
                   {savedPieces.map((piece) => (
                     <li key={piece.id} className="py-4 flex items-center gap-4">
                       <button
@@ -362,7 +362,7 @@ export const AccountDrawer: React.FC = () => {
                           setAccountOpen(false);
                           navigate(`/product/${piece.id}`);
                         }}
-                        className="w-16 h-20 bg-[#F7F5F6] border border-[#EFECEF] p-2 shrink-0 flex items-center justify-center cursor-pointer"
+                        className="w-16 h-20 bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 p-2 shrink-0 flex items-center justify-center cursor-pointer"
                       >
                         <img
                           src={piece.image}
@@ -413,11 +413,11 @@ export const AccountDrawer: React.FC = () => {
         </div>
 
         {user && (
-          <div className="pt-6 mt-8 border-t border-[#EFECEF]">
+          <div className="pt-6 mt-8 border-t border-[var(--brand-surface-tint)]/65">
             <button
               type="button"
               onClick={logout}
-              className="w-full min-h-[44px] border border-[#DDD6DA] text-[#5C5357] hover:border-brand hover:text-brand font-sans-luxury text-[11px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
+              className="w-full min-h-[44px] border border-[var(--brand-surface-tint)] text-[#5C5357] hover:border-brand hover:text-brand font-sans-luxury text-[11px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
             >
               Sign Out
             </button>

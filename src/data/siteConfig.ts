@@ -34,6 +34,11 @@ export const SOCIAL_PROFILES: SocialProfileConfig[] = [
   },
 ];
 
+export const WHATSAPP_PHONE_NUMBER =
+  (env.VITE_WHATSAPP_NUMBER ?? '12125550194').replace(/\D/g, '') || '12125550194';
+
+export const WHATSAPP_CHAT_URL = `https://wa.me/${WHATSAPP_PHONE_NUMBER}`;
+
 export interface ConciergeFaqItem {
   id: string;
   question: string;

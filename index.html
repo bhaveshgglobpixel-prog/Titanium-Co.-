@@ -15,16 +15,28 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#311521" />
+    <meta name="theme-color" content="#4C2821" />
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('titanium-brand-theme');
-          var map = { burgundy: '#311521', espresso: '#3E2205', charcoal: '#212121' };
+          var t = localStorage.getItem('titanium-brand-theme-v2');
+          var map = {
+            plum: '#6D3674',
+            burgundy: '#47121E',
+            brown: '#4C2821',
+            skyblue: '#4C2821',
+            butter: '#2A1029',
+            lemon: '#650D18',
+            violet: '#2A1E38'
+          };
           if (t && map[t]) {
             document.documentElement.dataset.theme = t;
+            document.documentElement.dataset.themeTone = 'dark';
             var m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', map[t]);
+          } else {
+            document.documentElement.dataset.theme = 'brown';
+            document.documentElement.dataset.themeTone = 'dark';
           }
         } catch (e) {}
       })();
@@ -32,11 +44,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-brand text-white antialiased selection:bg-white/20 selection:text-white">
+  <body class="bg-brand text-white antialiased selection:bg-[var(--brand-surface-tint)] selection:text-[var(--brand-accent)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

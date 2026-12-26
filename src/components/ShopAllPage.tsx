@@ -8,6 +8,9 @@ import {
   SelectionFor,
 } from '../data/collection';
 import { getTitaniumFinish, TitaniumFinishId } from '../data/titaniumFinishes';
+import { getModelFinishOverlay } from '../data/finishFilters';
+import { FinishAwareProductImage } from './FinishAwareProductImage';
+import { getProductModelImage } from '../data/productModelImages';
 import { useStore } from '../context/StoreContext';
 
 type ShopSortMode = 'featured' | 'newest' | 'price-asc' | 'price-desc';
@@ -101,7 +104,7 @@ const AccordionSection: React.FC<{
 }> = ({ title, defaultOpen = true, children }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-t border-[#ECE7EA] py-5">
+    <div className="border-t border-[var(--brand-surface-tint)]/65 py-5">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -446,7 +449,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
       </div>
 
       {/* FILTER BY — Primary Availability Checkboxes */}
-      <div className="border-t border-[#ECE7EA] py-5">
+      <div className="border-t border-[var(--brand-surface-tint)]/65 py-5">
         <p className="font-sans-luxury text-[11px] font-medium tracking-[0.22em] uppercase text-[#1A1417] mb-4">
           Filter By
         </p>
@@ -564,7 +567,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                 className={`min-h-[34px] px-2.5 text-[10px] font-sans-luxury tabular-nums tracking-[0.14em] border transition-colors cursor-pointer ${
                   active
                     ? 'bg-brand text-white border-brand'
-                    : 'bg-white text-[#4C4448] border-[#DDD6DA] hover:border-brand'
+                    : 'bg-white text-[#4C4448] border-[var(--brand-surface-tint)] hover:border-brand'
                 }`}
               >
                 {sz}
@@ -579,7 +582,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
   return (
     <main className="w-full bg-white text-[#1A1417] pt-24 md:pt-28 pb-24">
       {/* Editorial Breadcrumb & Title Header */}
-      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-10 border-b border-[#ECE7EA]">
+      <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pb-10 border-b border-[var(--brand-surface-tint)]/65">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] font-sans-luxury tracking-[0.2em] uppercase text-[#8A8185] mb-5">
           <button
             type="button"
@@ -617,7 +620,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
       {/* Main Split Layout: Sticky Luxury Left Sidebar + Product Grid */}
       <section className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pt-10">
         {/* Mobile Filter & Sort Trigger Bar */}
-        <div className="flex lg:hidden items-center justify-between gap-4 pb-6 mb-6 border-b border-[#ECE7EA]">
+        <div className="flex lg:hidden items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--brand-surface-tint)]/65">
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
@@ -646,7 +649,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
           {/* Right Product Grid & Active Filter Chips */}
           <div className="lg:col-span-9">
             {/* Live Count & Removable Active Filter Chips */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-[#EFECEF]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-[var(--brand-surface-tint)]/65">
               <p className="font-sans-luxury tabular-nums text-[11px] tracking-[0.2em] uppercase text-[#6E656A]">
                 Showing {filteredAndSortedPieces.length} of {COLLECTION_PIECES.length} pieces
               </p>
@@ -669,7 +672,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                     key={chip.key}
                     type="button"
                     onClick={chip.onRemove}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F8F6F7] border border-[#E2D9DD] text-[10px] font-sans-luxury tracking-[0.16em] uppercase text-[#1A1417] hover:border-brand transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--brand-surface-tint)]/18 border border-[var(--brand-surface-tint)]/65 text-[10px] font-sans-luxury tracking-[0.16em] uppercase text-[#1A1417] hover:border-brand transition-colors cursor-pointer"
                   >
                     <span>{chip.label}</span>
                     <span aria-hidden="true" className="text-[#8A8185]">
@@ -682,7 +685,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
 
             {/* Empty State */}
             {filteredAndSortedPieces.length === 0 ? (
-              <div className="py-20 text-center border border-[#EFECEF] bg-[#FAF8F9] px-6">
+              <div className="py-20 text-center border border-[var(--brand-surface-tint)]/60 bg-[var(--brand-surface-tint)]/20 px-6">
                 <p className="font-editorial text-[32px] text-[#1A1417]">
                   No pieces match your current selection.
                 </p>
@@ -712,12 +715,14 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                 {filteredAndSortedPieces.map((piece) => {
                   const activeFinishId = getActiveFinishForCard(piece);
                   const activeFinish = getTitaniumFinish(activeFinishId);
+                  const modelFinishOverlay = getModelFinishOverlay(piece.id, activeFinishId);
+                  const modelImage = getProductModelImage(piece.id);
                   const isAdded = lastAddedPieceId === piece.id;
                   const isSaved = wishlistIds.includes(piece.id);
 
                   return (
                     <article key={piece.id} className="group flex flex-col h-full">
-                      {/* Studio Image Frame */}
+                      {/* Studio Image Frame with Interactive Finish Preview & Model Hover */}
                       <div
                         onClick={() => navigate(`/product/${piece.id}`)}
                         role="button"
@@ -729,7 +734,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                           }
                         }}
                         aria-label={`View ${piece.name}, ${piece.priceFormatted}`}
-                        className="relative w-full aspect-[4/5] bg-[#F7F5F6] border border-[#EBE6E8] overflow-hidden cursor-pointer flex items-center justify-center p-8 transition-colors duration-300 group-hover:bg-[#F3EFF1] group-hover:border-[#D9D0D4]"
+                        className="relative w-full aspect-[4/5] bg-[var(--brand-surface-tint)]/16 border border-[var(--brand-surface-tint)]/50 overflow-hidden cursor-pointer flex items-center justify-center p-8 transition-colors duration-300 group-hover:bg-[var(--brand-surface-tint)]/28 group-hover:border-[var(--brand-surface-tint)]"
                       >
                         {/* Wishlist Heart Button */}
                         <button
@@ -739,7 +744,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                             toggleWishlist(piece.id);
                           }}
                           aria-label={isSaved ? `Remove ${piece.name} from saved` : `Save ${piece.name}`}
-                          className="absolute top-3.5 right-3.5 z-20 w-9 h-9 inline-flex items-center justify-center text-[#7A7175] hover:text-brand transition-colors cursor-pointer"
+                          className="absolute top-3.5 right-3.5 z-20 w-9 h-9 inline-flex items-center justify-center text-[#7A7175] hover:text-brand bg-white/75 backdrop-blur-[2px] transition-colors cursor-pointer"
                         >
                           <svg
                             width="17"
@@ -758,13 +763,40 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                           </svg>
                         </button>
 
-                        <img
+                        {/* Studio Product Cutout (Updates ONLY metal finish; stones & diamonds remain natural) */}
+                        <FinishAwareProductImage
+                          pieceId={piece.id}
                           src={piece.image}
-                          alt={`${piece.name} — ${piece.subtitle}`}
-                          referrerPolicy="no-referrer"
+                          alt={`${piece.name} — ${activeFinish.name}`}
+                          finishId={activeFinishId}
                           loading="lazy"
-                          className="w-[78%] h-[78%] object-contain mix-blend-multiply select-none transition-transform duration-500 ease-out group-hover:scale-106"
+                          className={`relative z-10 w-[78%] max-h-[78%] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            modelImage ? 'opacity-100 group-hover:opacity-0' : 'group-hover:scale-106'
+                          }`}
                         />
+
+                        {/* Corresponding Model Lifestyle Image on Hover */}
+                        {modelImage && (
+                          <div className="pointer-events-none absolute inset-0 z-10 opacity-0 scale-[1.04] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:scale-100">
+                            <img
+                              src={modelImage}
+                              alt={`Model wearing ${piece.name}`}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              className="w-full h-full object-cover object-center select-none"
+                            />
+                            {modelFinishOverlay && (
+                              <div
+                                aria-hidden="true"
+                                className="absolute inset-0 transition-colors duration-300"
+                                style={{
+                                  backgroundColor: modelFinishOverlay,
+                                  mixBlendMode: 'color',
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
 
                         {/* Hover Tray: View Piece + Outline Cart Icon Button (consistent with Homepage) */}
                         <div className="absolute inset-x-4 bottom-4 z-20 flex items-center gap-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 transition-all duration-300 ease-out">
@@ -774,7 +806,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                               e.stopPropagation();
                               navigate(`/product/${piece.id}`);
                             }}
-                            className="flex-1 min-h-[42px] px-3 bg-white/95 text-[#1A1417] border border-[#DDD5D9] text-[10px] font-sans-luxury font-medium tracking-[0.2em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer whitespace-nowrap"
+                            className="flex-1 min-h-[42px] px-3 bg-white/95 text-[#1A1417] border border-[var(--brand-surface-tint)] text-[10px] font-sans-luxury font-medium tracking-[0.2em] uppercase hover:border-brand hover:text-brand transition-colors cursor-pointer whitespace-nowrap"
                           >
                             View Piece
                           </button>
@@ -873,14 +905,15 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
                                   }
                                   title={fin.name}
                                   aria-label={`Select ${fin.name} for ${piece.name}`}
-                                  className={`w-4.5 h-4.5 rounded-full p-[1.5px] border transition-transform cursor-pointer ${
+                                  aria-pressed={selected}
+                                  className={`w-5 h-5 rounded-full p-[2px] border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)] focus-visible:ring-offset-1 ${
                                     selected
-                                      ? 'border-brand scale-110'
-                                      : 'border-transparent hover:border-[#B5AAB0]'
+                                      ? 'border-[var(--brand-accent)] ring-1 ring-[var(--brand-accent)] ring-offset-1 scale-110'
+                                      : 'border-transparent hover:border-[var(--brand-surface-tint)] hover:scale-105'
                                   }`}
                                 >
                                   <span
-                                    className="block w-full h-full rounded-full border border-black/15"
+                                    className="block w-full h-full rounded-full border border-black/20"
                                     style={{ background: fin.swatchGradient }}
                                   />
                                 </button>
@@ -908,7 +941,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
           role="dialog"
           aria-modal="true"
           aria-label="Filter and Sort Collection"
-          className="fixed inset-0 z-50 flex justify-start bg-[#1F0C15]/55 lg:hidden"
+          className="fixed inset-0 z-50 flex justify-start bg-brand/55 lg:hidden"
           onClick={() => setMobileDrawerOpen(false)}
         >
           <div
@@ -916,7 +949,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <div className="flex items-center justify-between pb-5 mb-5 border-b border-[#EFECEF]">
+              <div className="flex items-center justify-between pb-5 mb-5 border-b border-[var(--brand-surface-tint)]/65">
                 <span className="font-sans-luxury text-[11px] font-medium tracking-[0.24em] uppercase text-brand">
                   Filter & Sort
                 </span>
@@ -931,11 +964,11 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
               {renderSidebarContent()}
             </div>
 
-            <div className="pt-5 mt-6 border-t border-[#EFECEF] flex gap-3">
+            <div className="pt-5 mt-6 border-t border-[var(--brand-surface-tint)]/65 flex gap-3">
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="flex-1 min-h-[44px] border border-[#DDD6DA] font-sans-luxury text-[10px] tracking-[0.2em] uppercase text-[#5C5357] cursor-pointer"
+                className="flex-1 min-h-[44px] border border-[var(--brand-surface-tint)] font-sans-luxury text-[10px] tracking-[0.2em] uppercase text-[#5C5357] cursor-pointer"
               >
                 Clear
               </button>
