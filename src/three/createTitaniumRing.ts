@@ -41,7 +41,7 @@ const R_INNER = 0.875;
  * chromatic dispersion (prism fire), 8-fold Hearts & Arrows dark/bright contrast
  * facets, and high-contrast luxury jewellery studio specular scintillation.
  */
-function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMaterial {
+export function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -49,6 +49,7 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
       uRadius: { value: diamondRadius },
       uTintColor: { value: new THREE.Color(0xffffff) },
       uTintStrength: { value: 0.0 },
+      uOpacity: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
@@ -80,6 +81,7 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
       uniform float uRadius;
       uniform vec3 uTintColor;
       uniform float uTintStrength;
+      uniform float uOpacity;
 
       varying vec3 vWorldPos;
       varying vec3 vWorldNormal;
@@ -265,7 +267,7 @@ function createBrilliantDiamondMaterial(diamondRadius: number): THREE.ShaderMate
         // Boost crisp dark-to-bright brilliance contrast
         color = smoothstep(vec3(0.02), vec3(0.96), color);
 
-        gl_FragColor = vec4(color, 1.0);
+        gl_FragColor = vec4(color, uOpacity);
       }
     `,
     side: THREE.FrontSide,
