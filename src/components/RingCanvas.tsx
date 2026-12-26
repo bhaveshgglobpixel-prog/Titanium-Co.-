@@ -6,7 +6,14 @@ import {
   createBrushedTitaniumMaps,
   createLuxuryJewelryEnvironment,
 } from '../three/proceduralTextures';
-import { createTitaniumRing } from '../three/createTitaniumRing';
+import { createTitaniumRing, TitaniumRingAsset } from '../three/createTitaniumRing';
+import {
+  HERO_DEFAULT_METAL_HEX,
+  HERO_DEFAULT_METALNESS,
+  HERO_DEFAULT_ROUGHNESS,
+  HeroModelRingAsset,
+  loadHeroModelRing,
+} from '../three/createHeroModelRing';
 import { createRealModelHand } from '../three/createRealModelHand';
 import { ChoreographySample, evaluateChoreography } from '../three/cameraChoreography';
 import { getTitaniumFinish } from '../data/titaniumFinishes';
@@ -66,6 +73,7 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const dragHintRef = useRef<HTMLDivElement | null>(null);
+  const loadingHintRef = useRef<HTMLDivElement | null>(null);
   const callbacksRef = useRef({ onWebGLUnavailable, onIntroComplete });
   callbacksRef.current = { onWebGLUnavailable, onIntroComplete };
 
@@ -129,14 +137,12 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-    // 1. Multi-Part Cathedral 4-Prong Solitaire Titanium Ring (renderOrder = 2)
-    const titaniumMaps = createBrushedTitaniumMaps(maxAniso);
-    const ringAsset = createTitaniumRing(titaniumMaps);
-    ringAsset.materials.polishedMetal.bumpMap = titaniumMaps.bumpMap;
-    ringAsset.materials.polishedMetal.bumpScale = 0.0012;
-    ringAsset.materials.diamondShader.uniforms.uTintColor.value.setHex(0x0b4d2e);
-    ringAsset.materials.diamondShader.uniforms.uTintStrength.value = 1.0;
-    scene.add(ringAsset.group);
+    // 1. Hero Ring Slot (loads real GLB once; falls back to procedural ring ONLY if loading fails)
+    let titaniumMaps: ReturnType<typeof createBrushedTitaniumMaps> | null = null;
+    let heroModel: HeroModelRingAsset | null = null;
+    let fallbackRing: TitaniumRingAsset | null = null;
+    let ringReady = false;
+    let modelFade = 0;
 
     // 2. Real Human Model Hand in bgScene (Pass 1) + Pixel-Exact Alpha-Masked Hand Depth Occluder in scene (Pass 2)
     const realHandAsset = createRealModelHand(maxAniso);
@@ -291,7 +297,67 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
     let introDoneNotified = false;
     let contextLost = false;
     let disposed = false;
+    let isHeroOffScreen = false;
     let frameId = 0;
+
+    const updateOffScreenFlag = () => {
+      const parentEl = container.parentElement;
+      const parentHidden = parentEl
+        ? parentEl.style.visibility === 'hidden' ||
+          getComputedStyle(parentEl).visibility === 'hidden'
+        : false;
+      isHeroOffScreen = document.hidden || parentHidden;
+    };
+    updateOffScreenFlag();
+
+    const visibilityObserver = new MutationObserver(updateOffScreenFlag);
+    if (container.parentElement) {
+      visibilityObserver.observe(container.parentElement, {
+        attributes: true,
+        attributeFilter: ['style'],
+      });
+    }
+    document.addEventListener('visibilitychange', updateOffScreenFlag);
+
+    // Show subtle loading indicator while LR-3-compressed.glb loads
+    if (loadingHintRef.current) {
+      loadingHintRef.current.style.opacity = '1';
+    }
+
+    loadHeroModelRing()
+      .then((asset) => {
+        if (disposed) {
+          asset.dispose();
+          return;
+        }
+        heroModel = asset;
+        modelFade = 0;
+        asset.setFadeOpacity(0);
+        scene.add(asset.group);
+        ringReady = true;
+        if (loadingHintRef.current) {
+          loadingHintRef.current.style.opacity = '0';
+        }
+      })
+      .catch((error) => {
+        console.error(
+          'Failed to load hero 3D ring model (LR-3-compressed.glb); showing fallback ring.',
+          error
+        );
+        if (disposed) return;
+        titaniumMaps = createBrushedTitaniumMaps(maxAniso);
+        const fb = createTitaniumRing(titaniumMaps);
+        fb.materials.polishedMetal.bumpMap = titaniumMaps.bumpMap;
+        fb.materials.polishedMetal.bumpScale = 0.0012;
+        fb.materials.diamondShader.uniforms.uTintColor.value.setHex(0x0b4d2e);
+        fb.materials.diamondShader.uniforms.uTintStrength.value = 1.0;
+        scene.add(fb.group);
+        fallbackRing = fb;
+        ringReady = true;
+        if (loadingHintRef.current) {
+          loadingHintRef.current.style.opacity = '0';
+        }
+      });
 
     const handleDragStart = (e: PointerEvent) => {
       if (scrollStateRef.current.currentProgress >= 0.455) return;
@@ -440,11 +506,14 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
 
       if (dragHintRef.current) {
         const showHint =
-          !hasDragged && state.introProgress > 0.72 && state.currentProgress < 0.065;
+          ringReady &&
+          !hasDragged &&
+          state.introProgress > 0.72 &&
+          state.currentProgress < 0.065;
         dragHintRef.current.style.opacity = showHint ? '1' : '0';
       }
 
-      if (!contextLost && nextOpacity > 0.004) {
+      if (!contextLost && !isHeroOffScreen && nextOpacity > 0.004) {
         camera.position.copy(sample.cameraPos);
         camera.lookAt(sample.cameraLookAt);
         if (Math.abs(camera.fov - sample.cameraFov) > 0.01) {
@@ -452,17 +521,41 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
           camera.updateProjectionMatrix();
         }
 
+        // Smooth fade-in once the real GLB ring finishes loading
+        if (heroModel && modelFade < 1) {
+          modelFade = Math.min(1, modelFade + dt * 1.85);
+          heroModel.setFadeOpacity(modelFade);
+        }
+
         // Blend interactive 360° user orbit cleanly back to choreographed alignment before the hand rises
         const dragWeight = 1 - THREE.MathUtils.smoothstep(state.currentProgress, 0.34, 0.45);
         orbitEuler.set(dragPitch * dragWeight, dragYaw * dragWeight, 0, 'YXZ');
         orbitQuat.setFromEuler(orbitEuler);
 
-        // Update 3D Titanium Solitaire Ring + real-skin contact grounding
-        ringAsset.group.position.copy(sample.ringPos);
-        ringAsset.group.quaternion.copy(orbitQuat).multiply(sample.ringQuat);
-        ringAsset.group.scale.setScalar(sample.ringScale);
-        ringAsset.materials.contactShadow.opacity = sample.contactShadowOpacity;
-        ringAsset.materials.galleryShadow.opacity = sample.galleryShadowOpacity;
+        // Compute mobile width constraint so the full ring (including side wings) stays inside mobile screen width
+        let effectiveScale = sample.ringScale;
+        if (state.viewportMode === 'mobile' && state.currentProgress < 0.33 && heroModel) {
+          const dist = Math.max(camera.position.distanceTo(sample.ringPos), 0.5);
+          const visHeight = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+          const visWidth = visHeight * camera.aspect;
+          const maxScaleForWidth = (visWidth * 0.74) / Math.max(heroModel.localWidth, 0.1);
+          effectiveScale = Math.min(effectiveScale, maxScaleForWidth);
+        }
+
+        // Update active ring wrapper group (real GLB model, or fallback ring strictly if GLB failed)
+        if (heroModel) {
+          heroModel.group.position.copy(sample.ringPos);
+          heroModel.group.quaternion.copy(orbitQuat).multiply(sample.ringQuat);
+          heroModel.group.scale.setScalar(effectiveScale);
+          heroModel.materials.contactShadow.opacity = sample.contactShadowOpacity;
+          heroModel.materials.galleryShadow.opacity = sample.galleryShadowOpacity;
+        } else if (fallbackRing) {
+          fallbackRing.group.position.copy(sample.ringPos);
+          fallbackRing.group.quaternion.copy(orbitQuat).multiply(sample.ringQuat);
+          fallbackRing.group.scale.setScalar(effectiveScale);
+          fallbackRing.materials.contactShadow.opacity = sample.contactShadowOpacity;
+          fallbackRing.materials.galleryShadow.opacity = sample.galleryShadowOpacity;
+        }
 
         // Update Real Photographed Model Hand Plane (renderOrder = 0) & Pixel-Exact Alpha Depth Occluder (renderOrder = 1)
         const h = sample.hand;
@@ -513,7 +606,7 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
         }
         posAttr.needsUpdate = true;
 
-        // Update studio lighting & warm real-skin bounce light beneath the cathedral crown
+        // Update studio lighting & warm real-skin bounce light beneath the crown
         keyLight.position.copy(sample.keyLightPos);
         sweepLight.position.copy(sample.sweepLightPos);
         if (dragWeight > 0.05) {
@@ -531,65 +624,91 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
         );
         skinBounceLight.intensity = sample.skinBounceIntensity;
 
-        // Live interactive Titanium Finish Color update strictly on the 3D ring's PBR metallic surface
-        // (Hand, skin, lighting, and background remain 100% unchanged!)
+        // Live interactive Titanium Finish Color update on the active ring surface
         const activeFinish = getTitaniumFinish(state.selectedFinish);
         const colorStep = 1 - Math.exp(-8.5 * dt);
-        targetMetalColor.setHex(activeFinish.metalHex);
-        targetGalleryColor.setHex(activeFinish.galleryHex);
 
-        ringAsset.materials.polishedMetal.color.lerp(targetMetalColor, colorStep);
-        ringAsset.materials.polishedMetal.roughness = THREE.MathUtils.damp(
-          ringAsset.materials.polishedMetal.roughness,
-          activeFinish.roughness,
-          8.5,
-          dt
-        );
-        ringAsset.materials.polishedMetal.metalness = THREE.MathUtils.damp(
-          ringAsset.materials.polishedMetal.metalness,
-          activeFinish.metalness,
-          8.5,
-          dt
-        );
-        ringAsset.materials.polishedMetal.clearcoat = THREE.MathUtils.damp(
-          ringAsset.materials.polishedMetal.clearcoat,
-          activeFinish.clearcoat,
-          8.5,
-          dt
-        );
-        ringAsset.materials.polishedMetal.anisotropy = THREE.MathUtils.damp(
-          ringAsset.materials.polishedMetal.anisotropy,
-          activeFinish.anisotropy,
-          8.5,
-          dt
-        );
-        ringAsset.materials.polishedMetal.envMapIntensity = THREE.MathUtils.damp(
-          ringAsset.materials.polishedMetal.envMapIntensity,
-          activeFinish.envMapIntensity,
-          8.5,
-          dt
-        );
-        if (ringAsset.materials.polishedMetal.bumpMap) {
-          ringAsset.materials.polishedMetal.bumpScale = THREE.MathUtils.damp(
-            ringAsset.materials.polishedMetal.bumpScale,
-            activeFinish.anisotropy * 0.005,
+        if (heroModel) {
+          const isDefaultNatural = state.selectedFinish === 'natural';
+          targetMetalColor.setHex(
+            isDefaultNatural ? HERO_DEFAULT_METAL_HEX : activeFinish.metalHex
+          );
+          heroModel.materials.metal.color.lerp(targetMetalColor, colorStep);
+          heroModel.materials.metal.roughness = THREE.MathUtils.damp(
+            heroModel.materials.metal.roughness,
+            isDefaultNatural ? HERO_DEFAULT_ROUGHNESS : activeFinish.roughness,
+            8.5,
+            dt
+          );
+          heroModel.materials.metal.metalness = THREE.MathUtils.damp(
+            heroModel.materials.metal.metalness,
+            isDefaultNatural ? HERO_DEFAULT_METALNESS : activeFinish.metalness,
+            8.5,
+            dt
+          );
+          heroModel.materials.metal.envMapIntensity = THREE.MathUtils.damp(
+            heroModel.materials.metal.envMapIntensity,
+            isDefaultNatural ? 1.15 : activeFinish.envMapIntensity * 0.72,
+            8.5,
+            dt
+          );
+        } else if (fallbackRing) {
+          targetMetalColor.setHex(activeFinish.metalHex);
+          targetGalleryColor.setHex(activeFinish.galleryHex);
+
+          fallbackRing.materials.polishedMetal.color.lerp(targetMetalColor, colorStep);
+          fallbackRing.materials.polishedMetal.roughness = THREE.MathUtils.damp(
+            fallbackRing.materials.polishedMetal.roughness,
+            activeFinish.roughness,
+            8.5,
+            dt
+          );
+          fallbackRing.materials.polishedMetal.metalness = THREE.MathUtils.damp(
+            fallbackRing.materials.polishedMetal.metalness,
+            activeFinish.metalness,
+            8.5,
+            dt
+          );
+          fallbackRing.materials.polishedMetal.clearcoat = THREE.MathUtils.damp(
+            fallbackRing.materials.polishedMetal.clearcoat,
+            activeFinish.clearcoat,
+            8.5,
+            dt
+          );
+          fallbackRing.materials.polishedMetal.anisotropy = THREE.MathUtils.damp(
+            fallbackRing.materials.polishedMetal.anisotropy,
+            activeFinish.anisotropy,
+            8.5,
+            dt
+          );
+          fallbackRing.materials.polishedMetal.envMapIntensity = THREE.MathUtils.damp(
+            fallbackRing.materials.polishedMetal.envMapIntensity,
+            activeFinish.envMapIntensity,
+            8.5,
+            dt
+          );
+          if (fallbackRing.materials.polishedMetal.bumpMap) {
+            fallbackRing.materials.polishedMetal.bumpScale = THREE.MathUtils.damp(
+              fallbackRing.materials.polishedMetal.bumpScale,
+              activeFinish.anisotropy * 0.005,
+              8.5,
+              dt
+            );
+          }
+          fallbackRing.materials.galleryAccent.color.lerp(targetGalleryColor, colorStep);
+          fallbackRing.materials.galleryAccent.roughness = THREE.MathUtils.damp(
+            fallbackRing.materials.galleryAccent.roughness,
+            Math.min(0.45, activeFinish.roughness + 0.055),
+            8.5,
+            dt
+          );
+          fallbackRing.materials.galleryAccent.metalness = THREE.MathUtils.damp(
+            fallbackRing.materials.galleryAccent.metalness,
+            activeFinish.metalness,
             8.5,
             dt
           );
         }
-        ringAsset.materials.galleryAccent.color.lerp(targetGalleryColor, colorStep);
-        ringAsset.materials.galleryAccent.roughness = THREE.MathUtils.damp(
-          ringAsset.materials.galleryAccent.roughness,
-          Math.min(0.45, activeFinish.roughness + 0.055),
-          8.5,
-          dt
-        );
-        ringAsset.materials.galleryAccent.metalness = THREE.MathUtils.damp(
-          ringAsset.materials.galleryAccent.metalness,
-          activeFinish.metalness,
-          8.5,
-          dt
-        );
 
         // Keep Hero 3D scene fog & studio under-bounce matched to active brand theme
         const activeTheme = getBrandTheme(state.brandTheme);
@@ -599,10 +718,18 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
         hemiLight.groundColor.setHex(activeTheme.bounceHexNum);
         underBounce.color.setHex(activeTheme.underBounceHexNum);
 
-        // Live 58-facet Brilliant Diamond scintillation
+        // Live Emerald Gemstone scintillation
         diamondLightDir.copy(sample.sweepLightPos).sub(sample.ringPos).normalize();
-        ringAsset.materials.diamondShader.uniforms.uTime.value = elapsedTime;
-        ringAsset.materials.diamondShader.uniforms.uLightDir.value.copy(diamondLightDir);
+        if (heroModel) {
+          for (let i = 0; i < heroModel.materials.stoneShaders.length; i++) {
+            const sh = heroModel.materials.stoneShaders[i];
+            sh.uniforms.uTime.value = elapsedTime;
+            sh.uniforms.uLightDir.value.copy(diamondLightDir);
+          }
+        } else if (fallbackRing) {
+          fallbackRing.materials.diamondShader.uniforms.uTime.value = elapsedTime;
+          fallbackRing.materials.diamondShader.uniforms.uLightDir.value.copy(diamondLightDir);
+        }
 
         renderer.toneMappingExposure = sample.exposure;
         renderer.clear();
@@ -624,6 +751,8 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', updateOffScreenFlag);
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('pointerdown', handleDragStart);
       window.removeEventListener('pointermove', handleDragMove);
@@ -632,8 +761,9 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
-      ringAsset.dispose();
-      titaniumMaps.dispose();
+      heroModel?.dispose();
+      fallbackRing?.dispose();
+      titaniumMaps?.dispose();
       realHandAsset.dispose();
       moteGeo.dispose();
       moteMat.dispose();
@@ -655,6 +785,16 @@ export const RingCanvas: React.FC<RingCanvasProps> = ({
       className="absolute inset-0 z-15 w-full h-full pointer-events-auto cursor-grab select-none will-change-[opacity]"
       aria-hidden="true"
     >
+      <div
+        ref={loadingHintRef}
+        className="pointer-events-none absolute top-1/2 left-1/2 md:left-[68%] -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-3 text-[10px] font-sans-luxury font-light tracking-[0.26em] uppercase text-white/65 opacity-0 transition-opacity duration-300 whitespace-nowrap"
+      >
+        <span
+          className="w-6 h-6 rounded-full border border-white/25 border-t-white/85 animate-spin"
+          aria-hidden="true"
+        />
+        <span>Loading 3D ring</span>
+      </div>
       <div
         ref={dragHintRef}
         className="pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 text-[10px] font-sans-luxury font-light tracking-[0.26em] uppercase text-white/50 opacity-0 transition-opacity duration-500 whitespace-nowrap"
