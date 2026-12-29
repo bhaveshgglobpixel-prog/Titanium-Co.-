@@ -470,16 +470,41 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
       : activeStage.label;
 
   const activeTheme = getBrandTheme(brandTheme);
+  const isCeladon = brandTheme === 'celadon';
   const tempRatio = clamp01(uiState.temperatureC / 1668);
   const useFallbackPhotos = reducedMotion || webglFailed;
-  const isLightStage = !useFallbackPhotos && uiState.activeStep === 3 && activeTheme.tone === 'light';
+  const isLightStage =
+    !isCeladon && !useFallbackPhotos && uiState.activeStep === 3 && activeTheme.tone === 'light';
+  const headingInk = isCeladon ? '#FFFFFF' : activeTheme.ink;
   const accentTextStyle = isLightStage ? { color: activeTheme.ink } : undefined;
   const primaryTextClass = isLightStage ? 'text-[var(--brand-ink)]' : 'text-white';
-  const secondaryTextClass = isLightStage ? 'text-[var(--brand-ink)]/90' : 'text-white/90';
-  const mutedTextClass = isLightStage ? 'text-[var(--brand-ink)]/78' : 'text-white/80';
-  const subtleTextClass = isLightStage ? 'text-[var(--brand-ink)]/68' : 'text-white/70';
-  const dividerClass = isLightStage ? 'border-[var(--brand-ink)]/22' : 'border-white/22';
-  const trackBgClass = isLightStage ? 'bg-[var(--brand-ink)]/22' : 'bg-white/22';
+  const secondaryTextClass = isLightStage
+    ? 'text-[var(--brand-ink)]/90'
+    : isCeladon
+      ? 'text-white/95'
+      : 'text-white/90';
+  const mutedTextClass = isLightStage
+    ? 'text-[var(--brand-ink)]/78'
+    : isCeladon
+      ? 'text-white/90'
+      : 'text-white/80';
+  const subtleTextClass = isLightStage
+    ? 'text-[var(--brand-ink)]/68'
+    : isCeladon
+      ? 'text-white/85'
+      : 'text-white/70';
+  const dividerClass = isLightStage
+    ? 'border-[var(--brand-ink)]/22'
+    : isCeladon
+      ? 'border-white/30'
+      : 'border-white/22';
+  const trackBgClass = isLightStage
+    ? 'bg-[var(--brand-ink)]/22'
+    : isCeladon
+      ? 'bg-white/30'
+      : 'bg-white/22';
+  const scrimRgb = isCeladon ? '29, 47, 36' : 'var(--brand-primary-rgb)';
+  const showEdgeScrims = uiState.activeStep !== 2 && uiState.activeStep !== 3;
 
   return (
     <section
@@ -525,7 +550,7 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
             src="/assets/jeweler_hand_tweezers.png"
             alt=""
             draggable={false}
-            className="w-full h-auto block select-none brightness-[0.94] contrast-[1.04] saturate-[0.96] drop-shadow-[0_26px_40px_rgba(0,0,0,0.56)]"
+            className="w-full h-auto block select-none brightness-[0.94] contrast-[1.04] saturate-[0.96]"
           />
         </div>
       )}
@@ -545,24 +570,24 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
         />
       )}
 
-      {/* Subtle Editorial Left & Edge Vignette Scrims blended into active brand theme */}
+      {/* Subtle Editorial Left & Edge Vignette Scrims (Steps 01–02 only; removed in Steps 03–04) */}
       <div
-        className="absolute inset-0 z-10 pointer-events-none transition-all duration-500"
+        className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-500"
         style={{
-          background:
-            uiState.activeStep === 3
-              ? 'linear-gradient(90deg, rgba(var(--brand-primary-rgb), 0.90) 0%, rgba(var(--brand-primary-rgb), 0.56) 36%, rgba(var(--brand-primary-rgb), 0.10) 62%, rgba(var(--brand-primary-rgb), 0.42) 100%)'
-              : 'linear-gradient(90deg, rgba(var(--brand-primary-rgb), 0.86) 0%, rgba(var(--brand-primary-rgb), 0.52) 38%, rgba(var(--brand-primary-rgb), 0.16) 66%, rgba(var(--brand-primary-rgb), 0.48) 100%)',
+          opacity: showEdgeScrims ? 1 : 0,
+          background: isCeladon
+            ? `linear-gradient(90deg, rgba(${scrimRgb}, 0.88) 0%, rgba(${scrimRgb}, 0.54) 38%, rgba(${scrimRgb}, 0.14) 66%, rgba(${scrimRgb}, 0.56) 100%)`
+            : `linear-gradient(90deg, rgba(${scrimRgb}, 0.86) 0%, rgba(${scrimRgb}, 0.52) 38%, rgba(${scrimRgb}, 0.16) 66%, rgba(${scrimRgb}, 0.48) 100%)`,
         }}
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 z-10 pointer-events-none transition-all duration-500"
+        className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-500"
         style={{
-          background:
-            uiState.activeStep === 3
-              ? 'linear-gradient(180deg, rgba(var(--brand-primary-rgb), 0.78) 0%, rgba(var(--brand-primary-rgb), 0.18) 22%, rgba(var(--brand-primary-rgb), 0) 74%, rgba(var(--brand-primary-rgb), 0.78) 100%)'
-              : 'linear-gradient(180deg, rgba(var(--brand-primary-rgb), 0.74) 0%, rgba(var(--brand-primary-rgb), 0.16) 22%, rgba(var(--brand-primary-rgb), 0) 74%, rgba(var(--brand-primary-rgb), 0.76) 100%)',
+          opacity: showEdgeScrims ? 1 : 0,
+          background: isCeladon
+            ? `linear-gradient(180deg, rgba(${scrimRgb}, 0.80) 0%, rgba(${scrimRgb}, 0.20) 22%, rgba(${scrimRgb}, 0) 74%, rgba(${scrimRgb}, 0.80) 100%)`
+            : `linear-gradient(180deg, rgba(${scrimRgb}, 0.74) 0%, rgba(${scrimRgb}, 0.16) 22%, rgba(${scrimRgb}, 0) 74%, rgba(${scrimRgb}, 0.76) 100%)`,
         }}
         aria-hidden="true"
       />
@@ -577,7 +602,7 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
             </p>
             <h2
               className="font-editorial font-light text-[22px] sm:text-[26px] md:text-[30px] tracking-[0.02em] mt-1 leading-tight transition-colors duration-300"
-              style={{ color: activeTheme.ink }}
+              style={{ color: headingInk }}
             >
               From raw titanium ore to a hand-set solitaire.
             </h2>
@@ -587,7 +612,7 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
             {uiState.showTempHud && (
               <span
                 className={`hidden sm:inline font-sans-luxury tabular-nums text-[11px] tracking-[0.2em] uppercase ${primaryTextClass}`}
-                style={{ color: activeTheme.ink }}
+                style={{ color: headingInk }}
               >
                 {uiState.temperatureC.toLocaleString()} °C
               </span>
@@ -641,7 +666,7 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
 
               <h3
                 className="font-editorial font-light text-[32px] sm:text-[40px] md:text-[46px] leading-[1.06] tracking-[0.02em] mt-2.5 transition-colors duration-300"
-                style={{ color: activeTheme.ink }}
+                style={{ color: headingInk }}
               >
                 {stageDisplayTitle}
               </h3>
@@ -690,7 +715,9 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
                         ? primaryTextClass
                         : isLightStage
                           ? 'text-[var(--brand-ink)]/68 group-hover:text-[var(--brand-ink)]'
-                          : 'text-white/68 group-hover:text-white'
+                          : isCeladon
+                            ? 'text-white/85 group-hover:text-white'
+                            : 'text-white/68 group-hover:text-white'
                     }`}
                   >
                     {stage.index}
@@ -703,7 +730,9 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
                           : 'w-7 bg-[#FFFFFF]'
                         : isLightStage
                           ? 'w-3 bg-[var(--brand-ink)]/35 group-hover:w-5 group-hover:bg-[var(--brand-ink)]/75'
-                          : 'w-3 bg-white/30 group-hover:w-5 group-hover:bg-white/65'
+                          : isCeladon
+                            ? 'w-3 bg-white/45 group-hover:w-5 group-hover:bg-white/85'
+                            : 'w-3 bg-white/30 group-hover:w-5 group-hover:bg-white/65'
                     }`}
                     aria-hidden="true"
                   />
@@ -729,7 +758,9 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
                         : 'border-[#FFFFFF] text-white'
                       : isLightStage
                         ? 'border-[var(--brand-ink)]/28 text-[var(--brand-ink)]/72'
-                        : 'border-white/28 text-white/70'
+                        : isCeladon
+                          ? 'border-white/45 text-white/90'
+                          : 'border-white/28 text-white/70'
                   }`}
                 >
                   {stage.index}
