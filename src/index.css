@@ -277,6 +277,38 @@
     --dispatch-btn-text: #FFFFFF;
   }
 
+  /* 07: Celadon Sage (#B8D1BE) with Pure White (#FFFFFF) & Deep Botanical Pine Ink (#1D2F24) */
+  :root[data-theme="celadon"] {
+    --brand-primary: #B8D1BE;
+    --brand-primary-rgb: 184, 209, 190;
+    --brand-primary-light: #CEE1D2;
+    --brand-primary-hover: #A5C3AC;
+    --brand-primary-dark: #9BBBA3;
+    --brand-primary-dark-rgb: 155, 187, 163;
+    --brand-primary-deep: #85A98E;
+    --brand-primary-glow-rgb: 206, 225, 210;
+    --brand-secondary: #FFFFFF;
+    --brand-secondary-rgb: 255, 255, 255;
+    --brand-ink: #1D2F24;
+    --brand-ink-rgb: 29, 47, 36;
+    --brand-hero-ink: #1D2F24;
+    --brand-hero-ink-rgb: 29, 47, 36;
+    --brand-accent: #1D2F24;
+    --brand-accent-hover: #2C4636;
+    --brand-accent-text: #FFFFFF;
+    --brand-surface-tint: #B8D1BE;
+    --brand-surface-tint-rgb: 184, 209, 190;
+    --page-bg: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --brand-photo-bg: rgba(184, 209, 190, 0.22);
+    --brand-line: rgba(184, 209, 190, 0.85);
+    --dispatch-bg: #B8D1BE;
+    --dispatch-accent: #1D2F24;
+    --dispatch-accent-hover: #2C4636;
+    --dispatch-note-text: #1D2F24;
+    --dispatch-btn-text: #FFFFFF;
+  }
+
   :root[data-theme="sage"] {
     --brand-primary: #E2E7DA;
     --brand-primary-rgb: 226, 231, 218;
@@ -1294,4 +1326,39 @@
 :root[data-theme="violet"] ::selection {
   background-color: #D9D0E3;
   color: #2A1E38;
+}
+
+/* Theme 07 (Celadon Sage #B8D1BE & Pure White #FFFFFF) scoped polish:
+   Crisp white postage stamp card, high-contrast pure white footer CTA button,
+   and readable botanical pine hints on the luminous celadon hero canvas. */
+:root[data-theme="celadon"] #dispatch-stamp-card {
+  background-color: #FFFFFF;
+}
+
+:root[data-theme="celadon"] footer#visit button[class*="bg-[var(--brand-hero-ink)]"] {
+  background-color: #FFFFFF;
+  color: #1D2F24;
+  border: 1px solid rgba(29, 47, 36, 0.2);
+}
+
+:root[data-theme="celadon"] footer#visit button[class*="bg-[var(--brand-hero-ink)]"]:hover {
+  background-color: #1D2F24;
+  color: #FFFFFF;
+  border-color: #1D2F24;
+  opacity: 1;
+}
+
+:root[data-theme="celadon"] [data-surface-tone="light"] .text-white\/65,
+:root[data-theme="celadon"] [data-surface-tone="light"] .text-white\/50 {
+  color: rgba(29, 47, 36, 0.72);
+}
+
+:root[data-theme="celadon"] [data-surface-tone="light"] .border-white\/25 {
+  border-color: rgba(29, 47, 36, 0.24);
+  border-top-color: #1D2F24;
+}
+
+:root[data-theme="celadon"] ::selection {
+  background-color: #B8D1BE;
+  color: #1D2F24;
 }

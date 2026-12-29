@@ -8,8 +8,8 @@ interface HeroThemeSelectorProps {
 }
 
 /**
- * Compact 6-colour editorial theme selector anchored cleanly inside the Hero section.
- * Updates the website's palette instantly across all 6 curated themes.
+ * Compact 7-colour editorial theme selector anchored cleanly inside the Hero section.
+ * Updates the website's palette instantly across all 7 curated themes.
  */
 export const HeroThemeSelector: React.FC<HeroThemeSelectorProps> = ({
   activeTheme,

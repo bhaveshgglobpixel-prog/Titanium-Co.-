@@ -27,11 +27,12 @@
             skyblue: '#4C2821',
             butter: '#2A1029',
             lemon: '#650D18',
-            violet: '#2A1E38'
+            violet: '#2A1E38',
+            celadon: '#B8D1BE'
           };
           if (t && map[t]) {
             document.documentElement.dataset.theme = t;
-            document.documentElement.dataset.themeTone = 'dark';
+            document.documentElement.dataset.themeTone = t === 'celadon' ? 'light' : 'dark';
             var m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', map[t]);
           } else {

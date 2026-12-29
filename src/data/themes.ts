@@ -5,7 +5,8 @@ export type BrandThemeId =
   | 'skyblue'
   | 'butter'
   | 'lemon'
-  | 'violet';
+  | 'violet'
+  | 'celadon';
 
 export interface BrandTheme {
   id: BrandThemeId;
@@ -32,6 +33,7 @@ export const DEFAULT_BRAND_THEME: BrandThemeId = 'brown';
  * - 04: Deep Aubergine (#2A1029) with Butter Yellow (#F2EBA8)
  * - 05: Wine Red (#650D18) with Lemon Chiffon (#FFF8CA)
  * - 06: Violet (#2A1E38), Bone (#F1EDE4), Lilac (#D9D0E3), Titanium Grey (#8F8E96) & Bronze (#A97E3E)
+ * - 07: Celadon Sage (#B8D1BE) with Pure White (#FFFFFF)
  */
 export const BRAND_THEMES: readonly BrandTheme[] = [
   {
@@ -112,6 +114,19 @@ export const BRAND_THEMES: readonly BrandTheme[] = [
     ink: '#F1EDE4',
     showSplitSwatch: true,
   },
+  {
+    id: 'celadon',
+    name: 'Celadon Sage & White',
+    hex: '#B8D1BE',
+    secondaryHex: '#FFFFFF',
+    rgb: [184, 209, 190],
+    hexNum: 0xb8d1be,
+    bounceHexNum: 0xd4e5d8,
+    underBounceHexNum: 0xeaf2ec,
+    tone: 'light',
+    ink: '#1D2F24',
+    showSplitSwatch: true,
+  },
 ] as const;
 
 const DEFAULT_FALLBACK_THEME: BrandTheme = {
@@ -136,7 +151,8 @@ export function isBrandThemeId(value: unknown): value is BrandThemeId {
     value === 'skyblue' ||
     value === 'butter' ||
     value === 'lemon' ||
-    value === 'violet'
+    value === 'violet' ||
+    value === 'celadon'
   );
 }
 
