@@ -73,7 +73,7 @@ export const EditorialTypography: React.FC<EditorialTypographyProps> = ({
   const isMobile = viewportMode === 'mobile';
 
   return (
-    <div className="absolute inset-0 z-20 pointer-events-none select-none overflow-hidden">
+    <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
       <div className="relative w-full h-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16">
         {STORY_CHAPTERS.map((chapter) => {
           // Keep the left & center stage 100% pure once the vertical 3D sculpted hand rises in Steps 05 & 06
@@ -101,7 +101,7 @@ export const EditorialTypography: React.FC<EditorialTypographyProps> = ({
             <section
               key={chapter.id}
               aria-label={`${chapter.index} ${chapter.headline}`}
-              className={`absolute flex flex-col ${containerPosition} will-change-[transform,opacity,filter]`}
+              className={`absolute flex flex-col pointer-events-auto select-text ${containerPosition} will-change-[transform,opacity,filter]`}
               style={{
                 opacity,
                 transform: isMobile

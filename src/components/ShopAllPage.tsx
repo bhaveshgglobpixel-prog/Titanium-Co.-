@@ -138,7 +138,7 @@ const FilterCheckbox: React.FC<{
   onChange: () => void;
   swatchHex?: string;
 }> = ({ checked, label, onChange, swatchHex }) => (
-  <label className="flex items-center gap-3 cursor-pointer group select-none py-0.5">
+  <label className="flex items-center gap-3 cursor-pointer group select-text py-0.5">
     <input
       type="checkbox"
       checked={checked}
@@ -416,7 +416,7 @@ export const ShopAllPage: React.FC<ShopAllPageProps> = ({ query, onOpenInquiry }
             return (
               <label
                 key={opt.id}
-                className="flex items-center gap-3 cursor-pointer group select-none"
+                className="flex items-center gap-3 cursor-pointer group select-text"
               >
                 <input
                   type="radio"

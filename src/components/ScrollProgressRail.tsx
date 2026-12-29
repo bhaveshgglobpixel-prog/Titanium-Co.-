@@ -35,7 +35,7 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
       {/* Desktop Right-Edge Minimal Architectural Chapter Rail */}
       <aside
         aria-label="Sequence progress"
-        className="hidden md:flex fixed right-6 lg:right-10 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-4 select-none"
+        className="hidden md:flex fixed right-6 lg:right-10 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-4 select-text"
         style={{ opacity: heroOverlayFade }}
       >
         <div className="flex flex-col items-end gap-2.5">
@@ -94,7 +94,7 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
       {/* Hero Opening Scroll Invitation (Zero Pill, Pure Editorial Hairline) */}
       {introCueOpacity > 0.01 && (
         <div
-          className="fixed bottom-7 md:bottom-9 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 pointer-events-none select-none will-change-opacity"
+          className="fixed bottom-7 md:bottom-9 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3 pointer-events-auto select-text will-change-opacity"
           style={{ opacity: introCueOpacity }}
           aria-hidden="true"
         >
@@ -110,7 +110,7 @@ export const ScrollProgressRail: React.FC<ScrollProgressRailProps> = ({
       {/* Scene 06 Final Hero Frame Scroll Invitation into Horizontal Collection Gallery */}
       {finalCueOpacity > 0.01 && (
         <div
-          className="hidden md:flex fixed bottom-9 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2.5 pointer-events-none select-none will-change-opacity"
+          className="hidden md:flex fixed bottom-9 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2.5 pointer-events-auto select-text will-change-opacity"
           style={{ opacity: finalCueOpacity }}
           aria-hidden="true"
         >

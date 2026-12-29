@@ -22,14 +22,14 @@ export const HeroThemeSelector: React.FC<HeroThemeSelectorProps> = ({
   return (
     <div
       data-surface-tone="dark"
-      className="fixed inset-x-0 top-[76px] md:top-auto md:bottom-8 lg:bottom-9 z-30 pointer-events-none select-none will-change-[opacity]"
+      className="fixed inset-x-0 top-[76px] md:top-auto md:bottom-8 lg:bottom-9 z-30 pointer-events-none will-change-[opacity]"
       style={{ opacity: fadeOpacity }}
     >
       <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 flex justify-start">
         <div
           role="radiogroup"
           aria-label="Website primary theme colour"
-          className="pointer-events-auto inline-flex items-center gap-2 sm:gap-2.5"
+          className="pointer-events-auto select-text inline-flex items-center gap-2 sm:gap-2.5"
         >
           <span className="font-sans-luxury text-[10px] font-light tracking-[0.26em] uppercase text-[var(--brand-hero-ink)] whitespace-nowrap">
             Theme

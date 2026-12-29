@@ -40,7 +40,7 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 pointer-events-none select-none will-change-[opacity]"
+      className="fixed inset-x-0 bottom-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30 pointer-events-none will-change-[opacity]"
       style={{ opacity: revealOpacity }}
     >
       <div
@@ -50,7 +50,7 @@ export const TitaniumFinishFilter: React.FC<TitaniumFinishFilterProps> = ({
         <div
           role="radiogroup"
           aria-label="Ring Finish & Colour Selection"
-          className={`pointer-events-auto flex flex-col max-w-[270px] sm:max-w-[300px] ${
+          className={`pointer-events-auto select-text flex flex-col max-w-[270px] sm:max-w-[300px] ${
             isMobile ? 'items-start' : 'items-end'
           }`}
         >

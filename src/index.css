@@ -377,6 +377,8 @@
     font-family: var(--font-sans);
     overflow-x: clip;
     overscroll-behavior-y: none;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   body {
@@ -385,8 +387,17 @@
     background-color: var(--brand-primary);
     color: var(--brand-ink);
     overflow-x: clip;
+    user-select: text;
+    -webkit-user-select: text;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  label,
+  a {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }
 
@@ -1359,6 +1370,12 @@
 }
 
 :root[data-theme="celadon"] ::selection {
-  background-color: #B8D1BE;
-  color: #1D2F24;
+  background-color: #1D2F24;
+  color: #FFFFFF;
+}
+
+#titanium-showcase ::selection,
+#dispatch ::selection {
+  background-color: var(--brand-accent);
+  color: #FFFFFF;
 }
