@@ -52,7 +52,11 @@ export interface TitaniumProcessController {
     pointerX: number,
     pointerY: number
   ) => TitaniumProcessTelemetry;
-  setPrimaryTheme: (primaryHex: number, bounceHex: number) => void;
+  setPrimaryTheme: (
+    primaryHex: number,
+    bounceHex: number,
+    cleanSolidBackdrop?: boolean
+  ) => void;
   resize: (width: number, height: number) => void;
   render: () => void;
   dispose: () => void;
@@ -732,6 +736,7 @@ export function createTitaniumProcessScene(
   const bgColor = new THREE.Color(0x361a11);
   scene.background = bgColor;
   scene.fog = new THREE.Fog(0x361a11, 7.6, 19.5);
+  let useCleanSolidBackdrop = false;
 
   let viewportWidth = initialWidth;
   const camera = new THREE.PerspectiveCamera(
@@ -2056,21 +2061,32 @@ export function createTitaniumProcessScene(
       const printerBgFactor = printerIn * printerOut;
       const primaryBgBlend = smoothstep(PRINTER_OUT_END, 0.635, p);
 
-      bgColor
-        .copy(forgeBgColor)
-        .lerp(printerBgColor, printerBgFactor * 0.85)
-        .lerp(primaryBrandColor, primaryBgBlend);
+      if (useCleanSolidBackdrop) {
+        bgColor.copy(primaryBrandColor);
+        hemiLight.groundColor.copy(primaryGroundBounce);
+      } else {
+        bgColor
+          .copy(forgeBgColor)
+          .lerp(printerBgColor, printerBgFactor * 0.85)
+          .lerp(primaryBrandColor, primaryBgBlend);
+        hemiLight.groundColor.copy(forgeGroundBounce).lerp(primaryGroundBounce, primaryBgBlend);
+      }
       scene.background = bgColor;
       if (scene.fog instanceof THREE.Fog) {
         scene.fog.color.copy(bgColor);
       }
       renderer.setClearColor(bgColor, 1);
-      hemiLight.groundColor.copy(forgeGroundBounce).lerp(primaryGroundBounce, primaryBgBlend);
 
       const tableOpacity = 1 - primaryBgBlend;
-      tableMat.opacity = tableOpacity;
-      tableMat.depthWrite = tableOpacity >= 0.99;
-      tableMesh.visible = tableOpacity > 0.01;
+      if (useCleanSolidBackdrop) {
+        tableMat.opacity = 0;
+        tableMat.depthWrite = false;
+        tableMesh.visible = false;
+      } else {
+        tableMat.opacity = tableOpacity;
+        tableMat.depthWrite = tableOpacity >= 0.99;
+        tableMesh.visible = tableOpacity > 0.01;
+      }
 
       const stage1Thermal = heatRamp * stage1FadeOut;
       const thermalLevel = clamp01(
@@ -2201,9 +2217,10 @@ export function createTitaniumProcessScene(
       };
     },
 
-    setPrimaryTheme(primaryHex, bounceHex) {
+    setPrimaryTheme(primaryHex, bounceHex, cleanSolidBackdrop = false) {
       primaryBrandColor.setHex(primaryHex);
       primaryGroundBounce.setHex(bounceHex);
+      useCleanSolidBackdrop = cleanSolidBackdrop;
     },
 
     resize(width, height) {
