@@ -473,9 +473,12 @@ export const TitaniumProcessSection: React.FC<TitaniumProcessSectionProps> = ({
   const isCeladon = brandTheme === 'celadon';
   const tempRatio = clamp01(uiState.temperatureC / 1668);
   const useFallbackPhotos = reducedMotion || webglFailed;
+  const isCeladonLightStep =
+    isCeladon && (uiState.activeStep === 2 || uiState.activeStep === 3);
   const isLightStage =
-    !isCeladon && !useFallbackPhotos && uiState.activeStep === 3 && activeTheme.tone === 'light';
-  const headingInk = isCeladon ? '#FFFFFF' : activeTheme.ink;
+    !useFallbackPhotos &&
+    (isCeladonLightStep || (uiState.activeStep === 3 && activeTheme.tone === 'light'));
+  const headingInk = isCeladon ? (isLightStage ? activeTheme.ink : '#FFFFFF') : activeTheme.ink;
   const accentTextStyle = isLightStage ? { color: activeTheme.ink } : undefined;
   const primaryTextClass = isLightStage ? 'text-[var(--brand-ink)]' : 'text-white';
   const secondaryTextClass = isLightStage
